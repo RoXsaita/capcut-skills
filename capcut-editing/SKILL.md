@@ -155,6 +155,8 @@ The creator re-records a screen take after the build: conform it, don't rebuild 
 
 Use the profile's `brand.house` pieces (here `slab-super`), else `hook-title` / `keyword-super`.
 `endcard` carries the KEYWORD: the word the CTA line asks viewers to comment.
+Never patch its position after the build: the top 220 px sit under the platform's top bar. If a copied
+production script (often `tools/levels.py`) has a `sig-endcard` line that sets `transform`, delete that line.
 
 - **`say`** anchors a graphic to the words as spoken in the cut (Whisper's spelling; hamza/dots fold).
   It lands the profile's lead frames before the word. Use `occurrence` for the Nth time it is heard.
@@ -206,6 +208,8 @@ on that take ([pitfalls](references/pitfalls.md)).
 `next: capcutctl captions`. Run `capcutctl captions --project NAME` once after the first build,
 when the cut is final. After any layout change, run `capcutctl captions --reposition --project NAME`
 (the `caption-face` FAIL prints it).
+After keyframes that shrink or grow a circle face, run it with `--clamp`, then look at each move: no word
+may cross the face, even for a few frames.
 
 Fix every **FAIL**, then rebuild:
 
@@ -221,6 +225,7 @@ Fix every **FAIL**, then rebuild:
 | `chip-and-logo` | Remove the brand-chip; the logo pop already names the brand |
 | `same-screen-transitions` / `seam-variety` | Rebuild (motivated seams) — never decorate an A-roll splice |
 | `seam-silence` | An A-roll seam with a head over 0.30s, or tail+gap+head over 0.45s: run the `capcutctl ripple --from A --to B` the FAIL prints, exactly. WARN `not checked: no energy index for X`: run `cut` on that take (it writes the index). A deliberate pause: `--pause SECONDS` on `gate`/`export` |
+| `seam-words` | WARN: a cut runs through a sound, or the next clip says the last word again. Listen to 1s each side of each time it names; move the cut into the nearest quiet frame, or remove the repeat. A pass is not proof: it misses soft lead-ins, tails clipped by about 30 ms and missing sentences. `not checked (no transcript)`: run `cut` on that exact file, or listen |
 | `caption-face` | Captions at position 20 on full face, on the seam (50) on a split, and on a circle keep captions clear of the avatar — never frame centre. The FAIL ends with `capcutctl captions --reposition --project NAME`. Unnamed CapCut subtitle tracks and a track named plain `captions` count as captions, not graphic entrances |
 | `opening-snap` | Start the shot on its final framing: drop the snap keys, set the clip to the post-snap scale/position |
 | `clear-background` | `capcutctl layout background --project NAME`: deletes every blurred copy of the face, whoever added it, and puts the clear room plate in its slot. It also repairs CapCut's own canvas blur in place, so never send the user into CapCut to change the background fill |
@@ -327,10 +332,17 @@ A final export (only when the user asks for one) is the last loop, and `export` 
 being told: **edit → export → gates → Gemini review → fix → re-export**.
 
 ```bash
-capcutctl export --project NAME --out final.mp4 [--script script.txt]   # exit 1 until it all passes
+capcutctl export --project NAME --out final.mp4 [--script script.txt] [--review-copy]   # exit 1 until it all passes
 capcutctl review-video --decide final.review/round-1/review.json --issue G3 --verdict reject --reason "…"
 capcutctl gate --project NAME --xray final.xray --review final.review/round-1/review.json
 ```
+
+`export` does the CapCut part alone: do not open CapCut first, and do not close it after. It checks
+the media and the disk, waits up to 900s for another session's export (`--wait`), opens CapCut
+when it is closed, and ends only the one it opened. It takes the screen for a few minutes, so
+never start it while the creator records, and run it as a background command: waiting plus
+exporting can outlast a shell timeout. `EXPORT_MEDIA_*` names the fix to run. `--review-copy`
+adds a small `final-720p.mp4` to send for review.
 
 1. `export` X-rays the file with its own transcript (`final.xray/`) and gates draft plus X-ray.
    A FAIL stops there: fix (tables above), re-export. Gemini never sees a failing export.

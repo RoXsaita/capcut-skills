@@ -10,7 +10,7 @@
   "requiredContractVersion": 2,
   "minimumCliVersion": "0.1.1",
   "contractSyncedFrom": {
-    "commit": "8e31879",
+    "commit": "d565162",
     "branch": "main",
     "cliVersion": "0.1.1"
   }

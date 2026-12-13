@@ -49,7 +49,8 @@ and overwrites you on its next autosave. Two ways through:
   during an export the creator started. `CLOSE_CANCELLED` means a dialog blocked the quit: say so
   in one line, wait with `capcutctl status --wait-for-close --timeout N`, and keep doing
   read-only and `--dry-run` work meanwhile. `CLOSE_TIMEOUT` / `CLOSE_REFUSED`: retry once, then
-  report.
+  report. `EXPORT_BUSY` means another session is exporting: wait, never force. A CapCut that
+  an interrupted export left open is ended for you; one the creator opened is only asked.
 - **Stage with CapCut open.** `capcutctl stage start --project NAME` copies the draft outside
   CapCut's folder, and every later command edits the copy. Only
   `capcutctl stage commit --project NAME` needs CapCut closed. `STAGE_CONFLICT` (exit 5) means
