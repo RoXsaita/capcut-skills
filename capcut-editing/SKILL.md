@@ -155,6 +155,8 @@ The creator re-records a screen take after the build: conform it, don't rebuild 
 
 Use the profile's `brand.house` pieces (here `slab-super`), else `hook-title` / `keyword-super`.
 `endcard` carries the KEYWORD: the word the CTA line asks viewers to comment.
+Never patch its position after the build: the top 220 px sit under the platform's top bar. If a copied
+production script (often `tools/levels.py`) has a `sig-endcard` line that sets `transform`, delete that line.
 
 - **`say`** anchors a graphic to the words as spoken in the cut (Whisper's spelling; hamza/dots fold).
   It lands the profile's lead frames before the word. Use `occurrence` for the Nth time it is heard.
@@ -206,6 +208,8 @@ on that take ([pitfalls](references/pitfalls.md)).
 `next: capcutctl captions`. Run `capcutctl captions --project NAME` once after the first build,
 when the cut is final. After any layout change, run `capcutctl captions --reposition --project NAME`
 (the `caption-face` FAIL prints it).
+After keyframes that shrink or grow a circle face, run it with `--clamp`, then look at each move: no word
+may cross the face, even for a few frames.
 
 Fix every **FAIL**, then rebuild:
 
