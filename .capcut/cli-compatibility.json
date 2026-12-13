@@ -10,8 +10,8 @@
   "requiredContractVersion": 2,
   "minimumCliVersion": "0.1.1",
   "contractSyncedFrom": {
-    "commit": "8e31879",
-    "branch": "main",
+    "commit": "ee0cdde",
+    "branch": "claude/self-closing-export",
     "cliVersion": "0.1.1"
   }
 }
