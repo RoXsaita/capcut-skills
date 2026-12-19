@@ -10,8 +10,8 @@
   "requiredContractVersion": 2,
   "minimumCliVersion": "0.1.1",
   "contractSyncedFrom": {
-    "commit": "d565162",
-    "branch": "main",
+    "commit": "3d137e8",
+    "branch": "feat/rulebook-evals",
     "cliVersion": "0.1.1"
   }
 }
