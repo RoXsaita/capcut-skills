@@ -262,6 +262,27 @@ another project's X-ray. Gate JSON always has `noted`.
 `EXPORT_TAIL_PAST_CONTENT` (the draft runs past the edit's end): remove the parked clips with a
 `track.remove` or `segment.remove` spec, then `timeline.set` to the edit's length, and export again.
 
+### The creator's rulebook: a note is given once
+
+`gate` and `export` also run the creator's own rulebook (`capcutctl profile where` shows the
+user dir; the file is `rulebook.json` there, shape in the CLI's `presets/rulebook.template.json`).
+Its rows are `rule:*` and `eye:*`:
+
+- `rule:forbidden-text` FAIL: a private term (email, phone, a family name) is in a draft text
+  or the export's speech. Remove it or re-cut the footage. Never cover it with a blur unless the
+  creator asked for one.
+- `rule:<id>` FAIL: one of the creator's own checks failed (for example a spelling gate or an
+  every-frame scan). Read its message and fix the cause. A check that could not run also FAILs:
+  make it run, never skip it.
+- `rule:<id>` NOTE "export check": it runs on `export` or `gate --xray DIR`, not on a draft gate.
+- `eye:*` lines are the notes code cannot judge. Check each one before the hand-off and say
+  in the hand-off that you did.
+
+When the creator gives a new note, turn it into a rule the same day: a `forbiddenText` term,
+a check command, or an `eye` line, and one case in `evals/cases.json` (known input, expected
+result). `capcutctl evals --record` must pass after any change to the pipeline, and its
+score history shows if an old note came back.
+
 ## 5. Review and hand off
 
 ```bash
@@ -310,7 +331,7 @@ Then look for the review rules the gate does not check either:
 Check the opening and one dense section with sound. Then tell the user, in this order:
 
 1. The project name, and that it is ready in CapCut.
-2. The gate verdict: every WARN by name (a `not checked` row above all; missing SFX); NOTEs as
+2. The gate verdict, with the rulebook's `eye` lines checked: every WARN by name (a `not checked` row above all; missing SFX); NOTEs as
    one line (`mograph-import` until the Mac checklist in the CLI's `docs/mograph.md` has passed,
    `unseen-layers`); every `SKIPPED <stage>` line build printed, and any review WARN
    (`REVIEW_ROUNDS_EXHAUSTED`, `REVIEW_DISCARDED_AGAIN`).
