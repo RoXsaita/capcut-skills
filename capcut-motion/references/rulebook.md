@@ -68,11 +68,11 @@ longer because each panel is smaller.
 
 The platform UI zones come from the profile, not from this page: `safeZones.forbidden` in
 `capcutctl profile`, `SAFE.forbidden` in `kit/theme.ts`. The shipped defaults at 1080×1920, as an
-example only: the top bar to y 220, the bottom UI from y 1500, the right action rail at x ≥ 940
-for y 700–1600. Keep readable content outside every forbidden zone and 64px in from the frame
+example only: the top bar to y 290, the bottom UI from y 1500, the right action rail at x ≥ 920
+for y 900–1600 (measured on a real phone, 24 Dec 2026). `capcutctl export` stops a file that breaks this (rule `face-safe`). Keep readable content outside every forbidden zone and 64px in from the frame
 edge. Graphics may cross these; text may not.
 
-For the house split-screen (1080×960 top half) the safe area is the whole slot minus the 64
+For the house split-screen (top slot, seam at y 640 since 24 Dec 2026) the safe area is y 290 to the seam minus the 64
 margin; the seam bar is drawn by `capcutctl layout`, not by the graphic.
 
 ## Timing

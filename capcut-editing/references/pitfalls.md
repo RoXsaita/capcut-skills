@@ -21,7 +21,7 @@ Concrete traps already hit on this project. Read before starting.
 ## Review misses (a real edit, 2026-10-04)
 
 - **Captions on the face.** Hand-set cue positions were inverted: frame centre (50) on full face,
-  20 on split shots, so 36 of 47 words sat on the eyes or mouth. `gate` now fails `caption-face`.
+  20 on split shots (house positions since 24 Dec 2026: 27 on full face, 67 on the seam), so 36 of 47 words sat on the eyes or mouth. `gate` now fails `caption-face`.
 - **Mistimed hits.** A Claim click 0.66s before the dialog changed; an impact 0.12s after the lid
   shut. Placed by guess, never checked against the frame.
 - **Gaps where the B-roll came in.** 0.74s and 0.50s of silence straddling two seams. The A-roll

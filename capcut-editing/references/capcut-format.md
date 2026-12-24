@@ -181,7 +181,7 @@ hand-compute these numbers again — and do not invent new ones.
 
 | | subject | companion |
 |---|---|---|
-| `split-screen` | `scale 1.0`, `transform.y -0.5208333333333334`, `Split`/line mask `centerY 0.5415114961139896` `rotation 180` → fills the BOTTOM half from y=960 | indigo bar, `scale (1.8272246516061672, 0.7521039538453399)`, `transform.y -0.6036269430051813` |
+| `split-screen` | `scale 1.0`, `transform.y -0.1625`, `Split`/line mask `centerY 0.5166666666666667` `rotation 180` → fills the bottom two thirds from y=640 (since 24 Dec 2026; drafts from before run the seam at y=960) | indigo bar, `scale (1.8272246516061672, 0.7521039538453399)`, on the seam |
 | `circle` | `scale 0.19`, `transform (-0.5559524128804151, 0.6692708333333334)`, `Circle` mask `height 0.5618028307506959` `centerY -0.04329882358536104` | white ring, `scale 0.2728009828009824`, `transform (-0.5559524128804151, 0.6640625)`, **plus its own circle mask** |
 | `full-face` | `scale 1.0`, `transform (0, 0)`, no mask — the unmasked principal clip | — |
 | `background` | — | the profile's **clear** room plate (`brand.background.plate`), cover-fit, opaque, no effect, on a track BELOW. **Never a blurred copy of the subject** (2026-10-11: "never ever put the blurry background"). No plate in the profile → no background layer |
@@ -200,7 +200,7 @@ and sat about 5px off their avatars; re-running `layout circle` supplies the cor
 
 `centerX`/`centerY` are **half-clip** units with y positive UP — the same convention as
 `transform`. `width`/`height` are **full-clip fractions** (circle x-diameter = `width*w`).
-Mixing these up puts the split seam at y=420 instead of y=960.
+Mixing these up puts the split seam in the wrong place.
 
 ## Z-order
 

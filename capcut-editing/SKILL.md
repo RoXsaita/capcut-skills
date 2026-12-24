@@ -155,7 +155,7 @@ The creator re-records a screen take after the build: conform it, don't rebuild 
 
 Use the profile's `brand.house` pieces (here `slab-super`), else `hook-title` / `keyword-super`.
 `endcard` carries the KEYWORD: the word the CTA line asks viewers to comment.
-Never patch its position after the build: the top 220 px sit under the platform's top bar. If a copied
+Never patch its position after the build: the top 290 px sit under the platform's top bar. If a copied
 production script (often `tools/levels.py`) has a `sig-endcard` line that sets `transform`, delete that line.
 
 - **`say`** anchors a graphic to the words as spoken in the cut (Whisper's spelling; hamza/dots fold).
@@ -226,7 +226,7 @@ Fix every **FAIL**, then rebuild:
 | `same-screen-transitions` / `seam-variety` | Rebuild (motivated seams) — never decorate an A-roll splice |
 | `seam-silence` | An A-roll seam with a head over 0.30s, or tail+gap+head over 0.45s: run the `capcutctl ripple --from A --to B` the FAIL prints, exactly. WARN `not checked: no energy index for X`: run `cut` on that take (it writes the index). A deliberate pause: `--pause SECONDS` on `gate`/`export` |
 | `seam-words` | WARN: a cut runs through a sound, or the next clip says the last word again. Listen to 1s each side of each time it names; move the cut into the nearest quiet frame, or remove the repeat. A pass is not proof: it misses soft lead-ins, tails clipped by about 30 ms and missing sentences. `not checked (no transcript)`: run `cut` on that exact file, or listen |
-| `caption-face` | Captions at position 20 on full face, on the seam (50) on a split, and on a circle keep captions clear of the avatar — never frame centre. The FAIL ends with `capcutctl captions --reposition --project NAME`. Unnamed CapCut subtitle tracks and a track named plain `captions` count as captions, not graphic entrances |
+| `caption-face` | Captions at position 27 on full face (words end above y 1500, the apps' own text starts there), on the seam (67, y 640) on a split, and on a circle keep captions clear of the avatar — never frame centre. The FAIL ends with `capcutctl captions --reposition --project NAME`. Unnamed CapCut subtitle tracks and a track named plain `captions` count as captions, not graphic entrances |
 | `opening-snap` | Start the shot on its final framing: drop the snap keys, set the clip to the post-snap scale/position |
 | `clear-background` | `capcutctl layout background --project NAME`: deletes every blurred copy of the face, whoever added it, and puts the clear room plate in its slot. It also repairs CapCut's own canvas blur in place, so never send the user into CapCut to change the background fill |
 | `card-background` | A card or circle over black: set `brand.background.plate` in the user profile, then `capcutctl layout background --project NAME` (circles) or `--at SECONDS` (a card) |
