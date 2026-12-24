@@ -6,7 +6,7 @@ particular kind of beat (`shotlist.md` says how to choose). Nothing here is a te
 fill; each entry is a recipe an agent can build from the kit in an hour, with the pitfalls
 that make the result read as generated.
 
-Geometry below is stated for a 1080-high frame; the two house slots are the **top half**
+Geometry below is stated for a 1080-high frame; the two house slots are the **top part** (seam at y 640 since 24 Dec 2026; design for the slot, keep words below y 290)
 (1080×960, the face keeps the bottom) and **full frame** (1080×1920). Everything must work in
 both; the kit examples take `width`/`height` from the composition.
 
