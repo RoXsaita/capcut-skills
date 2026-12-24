@@ -358,12 +358,20 @@ capcutctl review-video --decide final.review/round-1/review.json --issue G3 --ve
 capcutctl gate --project NAME --xray final.xray --review final.review/round-1/review.json
 ```
 
-`export` does the CapCut part alone: do not open CapCut first, and do not close it after. It checks
-the media and the disk, waits up to 900s for another session's export (`--wait`), opens CapCut
-when it is closed, and ends only the one it opened. It takes the screen for a few minutes, so
-never start it while the creator records, and run it as a background command: waiting plus
-exporting can outlast a shell timeout. `EXPORT_MEDIA_*` names the fix to run. `--review-copy`
-adds a small `final-720p.mp4` to send for review.
+`export` does the CapCut part alone. Call it once: no loop around it, no `sleep`, no check for a
+running CapCut, no idle test, no `caffeinate`. It checks the media and the disk, then waits up to
+`--wait` seconds (900) for another session's export, a locked screen, a screen recording, a CapCut
+the creator has open and a pause in their typing; it says on stderr what it waits for. It opens
+CapCut, repeats what CapCut did not react to, and ends only the one it opened. Run it as a
+background command: waiting plus exporting can outlast a shell timeout.
+
+- Exit 0: done. Exit 1: exported, the gate fails; fix the rows.
+- Exit 2: stopped. The message names the fix (`EXPORT_MEDIA_*`: the command to run). Do that, then
+  export again once.
+- Exit 4, `EXPORT_BLOCKED`: a rulebook check refused the film itself. Fix the edit. The same edit
+  gives the same answer, so another export only takes the creator's screen again.
+
+`--review-copy` adds a small `final-720p.mp4` to send for review.
 
 1. `export` X-rays the file with its own transcript (`final.xray/`) and gates draft plus X-ray.
    A FAIL stops there: fix (tables above), re-export. Gemini never sees a failing export.

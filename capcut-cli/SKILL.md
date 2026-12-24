@@ -49,8 +49,8 @@ and overwrites you on its next autosave. Two ways through:
   during an export the creator started. `CLOSE_CANCELLED` means a dialog blocked the quit: say so
   in one line, wait with `capcutctl status --wait-for-close --timeout N`, and keep doing
   read-only and `--dry-run` work meanwhile. `CLOSE_TIMEOUT` / `CLOSE_REFUSED`: retry once, then
-  report. `EXPORT_BUSY` means another session is exporting: wait, never force. A CapCut that
-  an interrupted export left open is ended for you; one the creator opened is only asked.
+  report. `EXPORT_BUSY` means another session is exporting from that CapCut: wait, never force. A
+  CapCut that an interrupted export left open is ended for you; one the creator opened is only asked.
 - **Stage with CapCut open.** `capcutctl stage start --project NAME` copies the draft outside
   CapCut's folder, and every later command edits the copy. Only
   `capcutctl stage commit --project NAME` needs CapCut closed. `STAGE_CONFLICT` (exit 5) means
@@ -280,8 +280,11 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   the CLI, so a stale `created.contentEnd` no longer cuts the CTA or ender: never edit
   `contentEnd` to fix a short preview.
 - **`export`** — CapCut's real renderer through a bounded macOS UI bridge. **Only on an explicit
-  request.** Its gate uses the profile/style `build` recorded; `--profile` / `--style` override
-  it. `EXPORT_TAIL_PAST_CONTENT` refuses a draft that runs past the edit's end,
+  request.** One call: it waits for its turn, the screen and the creator's hands by itself, so
+  never wrap it in a loop. Exit 1 = the gate fails, 2 = stopped (the message says what to do),
+  4 = `EXPORT_BLOCKED`, a rulebook check refused the film: fix the edit, never just export again.
+  Its gate uses the profile/style `build` recorded; `--profile` / `--style` override it.
+  `EXPORT_TAIL_PAST_CONTENT` refuses a draft that runs past the edit's end,
   `EXPORT_DURATION_MISMATCH` a render of the wrong length.
 
 ## Motion design — read capcut-motion first
