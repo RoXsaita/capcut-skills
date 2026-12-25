@@ -140,8 +140,9 @@ the rest: a portrait window goes into the framed card with the face as the circl
 into the split. A clip that you add yourself with `capcutctl add` is not framed yet: run the
 `layout broll` line that `add` prints, with the row of the action, then `layout auto`.
 
-To change a shot later, change the file and run `build` again. A new shot comes in, a changed one is
-placed anew, a dropped one goes. Every other shot stays as it stands, with what was changed on it in CapCut.
+To change a shot later, change the file (the `ops` of the entry, where it has them) and run `build` again.
+A new shot comes in, a changed one is placed anew, a dropped one goes. Every other shot stays as it stands,
+with what was changed on it in CapCut.
 
 `match` needs a take of `rl2`, the screen recorder of this kit's author: it writes a list of the screen's
 changes and clicks beside the video. Any other recording gives `MATCH_NO_CHANGES`: search it with

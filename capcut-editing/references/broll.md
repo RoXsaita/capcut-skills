@@ -47,15 +47,18 @@ example a closer look at one part of a landscape recording:
 Paths are relative to the file. The tool measures the recording. A list needs `[ ]` around its entries.
 Landscape shots stand on the lane `screen-wide`: a framed card wants the lane `screen` for itself.
 
+An entry that has `ops` goes by them alone, and `match` writes `ops` into every shot that it places. To move
+such a shot, change the numbers in its `ops`, or take `ops` out: then `timeline` and `source` count.
+
 ## Build each shot from evidence
 
 Start from a reviewed `capcutctl match --project NAME --screen FILE` shot list when one
 exists. A weak match (`flag` / `none`) means another moment, a still or a graphic. Full face
 is the last resort. Then
 keep the exact narration phrase, source file/range, timeline range and inspected evidence
-together. `match --apply` writes only through `layout.screen` / `add` / `pace` / `punch` /
-`ramp`. `verify-shots` is the blind before/action/after check; it exits 1 on CONTRADICTED: change that
-shot before you build.
+together. `match --apply` places, frames, paces and ramps the shots. It adds no zoom: `punchOn` in the list
+names what the sentence is about, for your own `capcutctl punch --on`. `verify-shots` is the blind
+before/action/after check; it exits 1 on CONTRADICTED: change that shot before you build.
 
 - **Verify the verb.** For a click or change, inspect before/action/after frames or a short
   source playback. A labelled button alone proves neither a click nor a successful result.
