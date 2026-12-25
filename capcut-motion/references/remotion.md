@@ -28,7 +28,7 @@ can still touch it. Render only what CapCut cannot draw.
 1. **Shot list from the transcript** ([shotlist.md](shotlist.md)). `capcutctl scenes --project NAME --transcript`,
    read the whole script as a viewer, tag each beat (`CLAIM`, `NUMBER`, `LIST`, `PROCESS`,
    `COMPARE`, `OBJECT`, `ALL`, `POINT`, `NAME`, `CTA`, `PLAIN`), keep 3–6 graphic beats with
-   one in the first 3s, choose the slot (top half by default) and the one accent, and write the
+   one in the first 3s, choose the slot (the top slot by default) and the one accent, and write the
    table: time, words, tag, archetype, copy within its limit, real material, camera, sound
    cue. **Show it to the user before building.**
 2. **Pick the archetype's recipe** ([scenes.md](scenes.md)). Three are in the kit as code; the
@@ -53,9 +53,11 @@ can still touch it. Render only what CapCut cannot draw.
 7. **Place and inspect the composite**, not the movie:
 
 ```bash
-# top-half graphic: under the face, then `layout auto` makes the split
+# top-slot graphic: under the face, rows 160-800 above the seam, then `layout auto` makes the split
 capcutctl add --project NAME --media /path/renders/SHOT.mov --at 16.3 --dur 5.8 \
   --track broll --volume 0 --generated --desc SHOT
+capcutctl layout broll --project NAME --at 16.3 --track broll --row 480
+capcutctl layout auto --project NAME
 # full-frame alpha graphic: over the face, below the mograph and caption lanes
 capcutctl add --project NAME --media /path/renders/SHOT.mov --at 16.3 --dur 5.8 \
   --track gfx --layer top --volume 0 --generated --desc SHOT

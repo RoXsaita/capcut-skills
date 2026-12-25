@@ -188,7 +188,7 @@ ideas count toward the last-3 rule too.
 | `kit/examples/Terminal.tsx` | Block climb, as code |
 | `kit/scripts/sync-profile.sh` | The profile and its fonts into a Remotion project |
 | `kit/scripts/stills.sh` | Render the frames you will inspect |
-| `kit/scripts/render-alpha.sh` | ProRes 4444 with alpha (refuses temp dirs and scratchpads), then the `capcutctl add --generated` lines: top-half under the face, full-frame `--layer top` |
+| `kit/scripts/render-alpha.sh` | ProRes 4444 with alpha (refuses temp dirs and scratchpads), then the `capcutctl add --generated` lines: top slot under the face, full-frame `--layer top` |
 
 ## What this skill does not do
 

@@ -25,7 +25,7 @@ import {MARGIN, MONO, TEXT, TEXT_2} from '../theme';
 // duration; the difference is entirely in what was left out and how the
 // remaining moves are timed.
 //
-// 1080×960 at 30fps — the top half of the house split-screen.
+// 1080×960 at 30fps — the top slot of the house split-screen, which shows rows 160–800.
 
 export const TERMINAL_W = 1080;
 export const TERMINAL_H = 960;

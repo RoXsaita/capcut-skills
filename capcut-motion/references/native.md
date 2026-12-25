@@ -107,8 +107,8 @@ right to left, with punctuation on the reading end. Keep copy to **1–3 words**
   move in CapCut included; the output says `moved: {from, to}` when that differs from the
   render), and keeps its sidecar `sfx` and `allowUnsafe`. `--no-sfx` and `--allow-unsafe`
   override them: `capcutctl mograph rerender --project NAME --id ID --params JSON --no-sfx`.
-- **Refusals.** `CAPCUT_RUNNING` comes before anything renders (quit CapCut first).
-  `MOGRAPH_CANVAS`: the draft's canvas is not the profile's canvas (a landscape draft, say); use a
+- **Refusals.** `CAPCUT_RUNNING` comes before anything renders: `capcutctl stage start --project NAME`
+  works on a copy while CapCut is open, or `capcutctl close` first. `MOGRAPH_CANVAS`: the draft's canvas is not the profile's canvas (a landscape draft, say); use a
   profile whose canvas matches. `MOGRAPH_SAFE_ZONE`: a template's readable text sits in a
   platform-UI zone; it refuses before encoding and names a `suggestCenter`. Put that in
   `params.center` and render again.

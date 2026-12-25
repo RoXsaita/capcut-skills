@@ -28,7 +28,7 @@ changes. It depends on `remotion`, `react` and `@remotion/fonts`.
 | `scripts/render-alpha.sh` | ProRes 4444 alpha render + the `capcutctl add --generated` line |
 
 Every example takes its size from the composition, so register each at the slot you need — the
-house top half (1080×960) or full frame (1080×1920):
+top slot of a split (1080×960, of which it shows rows 160–800) or full frame (1080×1920):
 
 ```tsx
 import {staticFile} from 'remotion';

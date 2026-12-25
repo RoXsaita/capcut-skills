@@ -6,8 +6,9 @@ particular kind of beat (`shotlist.md` says how to choose). Nothing here is a te
 fill; each entry is a recipe an agent can build from the kit in an hour, with the pitfalls
 that make the result read as generated.
 
-Geometry below is stated for a 1080-high frame; the two house slots are the **top part** (seam at y 640 since 24 Dec 2026; design for the slot, keep words below y 290)
-(1080×960, the face keeps the bottom) and **full frame** (1080×1920). Everything must work in
+Geometry below is stated for a 1080-high frame; the two house slots are the **top slot** of a split
+(1080×960, of which the split shows rows 160–800 above its seam at y 640; words in rows 450–740; the face
+keeps the rest of the frame) and **full frame** (1080×1920). Everything must work in
 both; the kit examples take `width`/`height` from the composition.
 
 | Archetype | The beat it serves | In the kit |
@@ -41,7 +42,7 @@ rises, sharp the frame it lands. The camera is pulled left on `PULL` through the
 does not stop; the end of the word is carried off the left edge. ~1.4s. The shot leaves on its
 own pull; the next shot comes up under it (a dissolve is allowed here and nowhere else).
 
-**Slot.** Full frame (the face is under it, audible). In the top half only if the word is short.
+**Slot.** Full frame (the face is under it, audible). In the top slot only if the word is short.
 
 **Pitfalls.** More than one word. A word that is not spoken or obvious. Letters fading in
 instead of standing up. Stopping the camera so the word can be "read" — it is read on the move.
@@ -80,7 +81,7 @@ glyph; after each command the machine is seen to work ("working…") before it a
 answer's gutter leads by 3f, opacity in 300ms then an 8px settle; the block climbs one line on
 `GLIDE` each time a slot opens. Ends on the last answer, cut on action.
 
-**Slot.** Top half.
+**Slot.** The top slot.
 
 **Pitfalls.** A card. Constant-rate typing. Answers that appear at once. Colour on the ✓.
 
@@ -98,7 +99,7 @@ a dark edge, at cursor scale ×3–4 so it reads as a hand, not a UI cursor.
 `STAMP`, the panel acknowledges (a pill rises, placeholder dims). Then one push-in on the
 result (`PULL` or a 1.15× scale) so the next shot can be handed over. 2–3s.
 
-**Slot.** Top half.
+**Slot.** The top slot.
 
 **Pitfalls.** Reconstructing a real app's UI — capture it instead (see *Callout on capture*).
 Springy overshoot on the drop. Two props moving at once. A cursor at 1× (it vanishes).
@@ -124,7 +125,7 @@ change so the frame is never still. Leave on `EXIT`.
 **Beat.** Comparison: before/after, tool A vs tool B, the wrong way and the right way.
 
 **Picture.** Two panels of the real material, square where the source allows, gap 40, radius
-24. In the top half: side by side. In full frame: stacked. Labels in `TEXT_2`, one word each.
+24. In the top slot: side by side. In full frame: stacked. Labels in `TEXT_2`, one word each.
 The winner (if there is one) gets the accent, on one element.
 
 **Move.** Hard cut in; the labels lead their panels by 3f. If the two states are the *same*
@@ -161,7 +162,7 @@ in the accent at 2px, a one-word label in `TEXT`, or a dimming of everything but
 the dim comes up in 300ms. Then the native `capcutctl keyframe --focus` push-in does the
 camera, in CapCut, editable.
 
-**Slot.** Top half, on the recording placed by the edit (`capcut-editing`, references/broll.md).
+**Slot.** The top slot, on the recording placed by the edit (`capcut-editing`, references/broll.md).
 
 **Pitfalls.** Redrawing the UI. Arrows. A rectangle that pulses.
 
