@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Two pull requests, one here and one in the CLI, can each be right and not fit each other. Once a
+  # day the two `main` branches are read together, so a forgotten half does not stay unseen.
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,7 +34,6 @@ jobs:
           for s in capcut-cli capcut-editing capcut-motion; do
             test -f "$s/SKILL.md"
           done
-          test -f capcut-cli/reference.md
           test -f LICENSE
           test -f NOTICE
 
@@ -38,9 +42,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      # Frontmatter, referenced files, internal links, and parity with the CLI contract
-      # vendored in .capcut/. Existence checks alone missed every drift that actually
-      # happened: a moved command surface and a false --dry-run guarantee.
+      # The command list comes from the CLI itself: its main, and while a pair of changes is under
+      # way its branch of the same name on top. A copy kept here grew old with each change of the CLI.
+      - name: Check out the CLI
+        env:
+          BRANCH: ${{ github.head_ref || 'main' }}
+        run: |
+          git clone -q https://github.com/RoXsaita/capcut-editor-cli.git ../capcut-editor-cli
+          cd ../capcut-editor-cli
+          if git rev-parse -q --verify "origin/$BRANCH" > /dev/null &&
+            ! git -c user.name=ci -c user.email=ci@localhost merge -q --no-edit "origin/$BRANCH"; then
+            echo "::error::capcut-editor-cli has a branch of the same name that does not fit its main: update it, or delete it when its work is done"
+            exit 1
+          fi
+          git log -1 --format='%h %D %s'
+
+      # Frontmatter, referenced files, internal links, and the commands and options that the
+      # texts name. Existence checks alone missed every drift that actually happened: a moved
+      # command surface and a false --dry-run guarantee.
       - name: Validate skills
         run: python3 scripts/validate.py
 

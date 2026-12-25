@@ -12,8 +12,6 @@
 !capcut-cli/
 !capcut-editing/
 !capcut-motion/
-# The CLI contract these skills are validated against, and the validator itself.
-!.capcut/
 !scripts/
 __pycache__/
 *.pyc
