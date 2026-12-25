@@ -140,8 +140,8 @@ this rather than treating observed ids as globally fixed or manually regeneratin
 
 ## Clip geometry — the exact model (measured, 2026-08-24)
 
-Verified against `capcut-editor-cli/presets/suheil-vertical.json` to within 1px on the
-card avatar (`205x364` predicted vs `205x364` recorded, left 137.2 vs 138).
+Verified against a real card avatar to within 1px (`205x364` predicted vs `205x364` recorded, left
+137.2 vs 138).
 
 ```
 k0        = min(W/sw, H/sh)          # scale 1.0 == FIT whole source inside canvas

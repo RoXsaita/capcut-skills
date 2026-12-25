@@ -231,12 +231,10 @@ keyword supers are emphasis on top of them (the Captions row above describes the
 library only). No colour grade, no CapCut loudness normalisation, no AI beat sync — those
 verdicts still stand.
 
-### Eased keyframes exist and are underused
+### Moves are eased
 
-*(library)* 57 keyframe points across 10 projects use **`FreeCurveInOut`** (real bezier
-`left_control` / `right_control` handles) rather than `Line` — `reference C` alone has 16.
-Both grok builds are 100% `Line`. A linear scale punch reads mechanical; an eased one reads like
-a camera. Harvest one `FreeCurveInOut` point from a real draft rather than inventing handles.
+A linear scale punch reads mechanical; an eased one reads like a camera. `zoom`, `punch`, `keyframe` and
+`camera` write CapCut's own eased keys by default (`--no-ease` turns it off).
 
 ### Motion should follow a visible subject
 

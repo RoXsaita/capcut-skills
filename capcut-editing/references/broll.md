@@ -12,7 +12,7 @@ Full face is the last resort.
 
 ```bash
 capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned
-capcutctl verify-shots --project NAME --shots shots.json                # blind before/action/after; CONTRADICTED blocks
+capcutctl verify-shots --project NAME --shots shots.json                # blind before/action/after; exit 1 on CONTRADICTED
 capcutctl find "Publish" --media SCREEN.mp4 --shows --strip             # when is it on screen (with frames)
 capcutctl find --media SCREEN.mp4 --moments                             # rl2 takes: when did anything change
 capcutctl punch --project NAME --on Publish --segment ID --dry-run      # eased push onto a named element
@@ -37,7 +37,8 @@ exists. A weak match (`flag` / `none`) means another moment, a still or a graphi
 is the last resort. Then
 keep the exact narration phrase, source file/range, timeline range and inspected evidence
 together. `match --apply` writes only through `layout.screen` / `add` / `pace` / `punch` /
-`ramp`. `verify-shots` is the blind before/action/after check; CONTRADICTED blocks the build.
+`ramp`. `verify-shots` is the blind before/action/after check; it exits 1 on CONTRADICTED: change that
+shot before you build.
 
 - **Verify the verb.** For a click or change, inspect before/action/after frames or a short
   source playback. A labelled button alone proves neither a click nor a successful result.
@@ -80,8 +81,8 @@ flipping. Detect locally, label with a model:
    intended element.
 2. Pad 6–10% per side and clamp to the frame.
 3. Let the CLI do the transform: `punch` / `keyframe --focus X,Y,W,H` compute scale and position
-   from the source rectangle. The profile caps punches (`camera.punchMax`); beyond that, choose a
-   tighter shot instead of a bigger zoom.
+   from the source rectangle. A punch over about 1.6 reads soft: choose a tighter shot instead of a
+   bigger zoom.
 4. Ease in, hold while the narration covers it, ease out — the CLI's default curve.
 5. `callout-box` rectangles are canvas pixels on a static shot: read the shot's on-canvas rect
    from `qa`, convert the source box, and confirm on `mograph preview --background` of that frame.
@@ -247,7 +248,7 @@ Loose keywords are worse than useless because they look like they worked.
 | `agents.md` | fine, but only 4s long | pair with `workspace instructions` |
 
 Reject misleading matches during frame review (e.g. a failed-generation notice or
-a prompt describing a result). `find` does not have a `--forbid` option.
+a prompt describing a result).
 
 **Verify span length against the beat's need.** A 4-second match cannot fill an 8-second beat —
 either shorten the shot, split the beat across two shots, or pick a different moment.

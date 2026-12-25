@@ -95,13 +95,13 @@ Concrete traps already hit on this project. Read before starting.
 - **Real content windows can be seconds long.** The working game appeared for ~4s in a 31-minute
   recording. Slowing a shot (0.7–0.8×) stretches a narrow window without drifting past it.
 - **Sidebars and menus look like content to OCR.** Several timestamps landed on the conversation
-  list. Inspect candidate frames and reject mismatches; `find` has no `--forbid` flag.
+  list. Inspect candidate frames and reject mismatches.
 - **Avoid failure states unless intentional.** `"We can't generate this image / didn't pass the
   moderation"` may appear in the source. Reject those candidate frames unless the failure is
   part of the story.
 - **"No logos fired" is usually a missed alias, not a missing logo.** Whisper wrote
   `شات جي بيتي`, `brands.json` had `شات جي بي تي` — folding fixes dots and hamza, not spacing.
-  Diagnose with `wrap --plan` before fetching artwork; see `capcut-cli` → *Logo assets*.
+  Diagnose with `wrap --plan` before fetching artwork; `capcutctl brands` lists the names it knows.
 ## CapCut writing
 
 - **CapCut rewrites `root_meta_info.json` on quit** — register only when it is closed.
@@ -146,8 +146,8 @@ Concrete traps already hit on this project. Read before starting.
 - **Use the CLI's selected Python environment.** `pyproject.toml` and SETUP.md are the
   dependency source of truth; `capcutctl preflight` diagnoses the current machine. Do not
   assume Pillow or Whisper exists in an ambient system interpreter.
-- **Screen recording permission** is required for `screencapture`; **Accessibility** is separate
-  and required for `cliclick` / AppleScript UI scripting. Granting one does not grant the other.
+- **Accessibility permission** for the program that runs `capcutctl` is required for `export`: it presses
+  CapCut's own buttons. The export names it when it is missing.
 ## Privacy
 
 - **Personal content in recordings.** Notification shade, DMs, lock-screen, and

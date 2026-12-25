@@ -31,9 +31,9 @@ editorial flags:
 `cut --review decisions.json` takes the same decision as a durable v1 file.
 
 **`FIRST_WORD_CLIPPED` blocks, and `--force` never overrides it.** Listen to the seam first. If
-Whisper stretched the word's start back over silence (the audio is fine), back up
-`FACE.aroll.json`, correct that word's `start` in it, and rerun the same cut. If the word really
-is clipped, recover it with `--recover-beat`.
+Whisper stretched the word's start back over silence (the audio is fine), correct that word's
+`start` in `FACE.aroll.json` and run the same cut again. If the word really is clipped, recover it
+with `--recover-beat`. Each finding prints the edge that `cut` accepts: use that number.
 
 **`SEAM_REPEAT`** (the same words either side of a seam; it can false-positive on common bigrams)
 and **IN `LOUD_BOUNDARY`** (the IN lands inside sound; there is no auto-repair, and `--trim-beat`
@@ -86,9 +86,8 @@ doctor check is the structural review. Use a rendered diagnostic before approval
 user explicitly asks for a proxy/render, or lint or the user reports a named problem which
 cannot be answered from the transcript, acoustic index, or source ranges.
 
-`--force` alone is not a render trigger. If every remaining finding is an exact 1×
-source-contiguous neighbor, verify those ranges and document the linter false positive; do not
-render hundreds of frames to prove that no source audio was removed.
+`--force` alone is not a render trigger. Two kept sentences that the voice runs on between, without a
+pause, become one clip by themselves, so they need neither `--force` nor a render.
 
 After approval, or for a specific observed defect, use the smallest targeted diagnostic:
 
@@ -160,39 +159,8 @@ When a specific defect exists, use the smallest check that answers it:
   review. It is not the same as `capcutctl cut --review decisions.json`, which consumes an
   editorial decision file.
 
-Only use `--force` after the named finding has been inspected and its safety is documented. An
-exact source-contiguous neighbor pair can be a linter false positive because the OUT boundary is
-evaluated alone even though no source audio is removed. `--force` must never substitute for an
-incomplete sentence, clipped word, or unsafe trim.
-
-## Rooms for improvement
-
-Known-weak, in the order worth fixing:
-
-- **The lint margin is one example wide.** 0.28 s accepted vs 0.35 s rejected. Every future cut the user
-  signs off on should be appended to a calibration set, and the thresholds re-derived. Ask the user to
-  flag bad seams by timecode; each one is a labelled negative.
-- **No breath detection.** Breaths sit around −45 dB and currently read as silence. They are
-  usually worth keeping at a sentence start and cutting mid-phrase. `head_silence` cannot tell
-  them apart from room tone; a spectral check (breath is broadband, room tone is not) would.
-- **No pitch/prosody signal.** A sentence that ends on falling pitch is a safe cut; one on rising
-  pitch is mid-thought. This would replace the fragile silence heuristic with the thing the ear
-  actually uses.
-- **No loudness matching across seams.** Two clips from different parts of a take can differ by a
-  few dB and the join is audible even with perfect timing. Measure per-clip LUFS and flag
-  outliers.
-- **The video side of a seam is unchecked by machine.** The contact sheet is read by eye. Frame
-  differencing across each cut pair would flag head-position jumps automatically.
-- **Take detection is automated** (`detect_takes` — a long silence or the opening line
-  coming round again). You still choose which take to keep.
-- **Exact source-contiguous neighbors can false-positive lint.** The linter should evaluate the
-  joined pair and exempt a boundary when one beat ends exactly where the next begins at 1×.
-- **Semantic defects are only proposed, not decided.** Incomplete sentences, repeated CTA starts,
-  and retakes recorded at the end still need an agent to remove/reorder them. Future handout
-  warnings can make that review faster, but should not pretend to understand the argument.
-- **End-to-end editorial review remains with the user.** `doctor` validates the project
-  structure; the user can review the actual editorial result in CapCut. Render-based checks are
-  available when a specific discrepancy is reported.
+Only use `--force` after the named finding has been inspected and its safety is documented. It must
+never substitute for an incomplete sentence, clipped word, or unsafe trim.
 
 ## Face reframe — opt-in
 

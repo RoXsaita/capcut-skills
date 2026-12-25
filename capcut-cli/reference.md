@@ -5,6 +5,20 @@
 Transactional commands (marked **T**) snapshot, validate both documents and all mirrors, roll back on failure,
 refuse while CapCut is open, and take `--dry-run` (resolve, validate, report, write nothing).
 
+## Exit codes
+
+An error goes to stderr and starts with its code (`CAPCUT_RUNNING: …`); the message names what to do.
+
+| Exit | Meaning |
+|---|---|
+| 0 | Done. |
+| 1 | Done, but a check says no (`gate`, `build`, `export`, `doctor`, `preflight`, `review-video`): read its rows. Also any unexpected error. |
+| 2 | Refused. The message says what to change. |
+| 3 | Not now: CapCut is open, or a preview would take too long. |
+| 4 | Another command writes to this project (`LOCKED`): wait for it. |
+| 5 | `stage commit`: the live project changed after the stage started. |
+| 6 | `export`: a check refused the film itself (`EXPORT_BLOCKED`). Fix the edit; a second export gives the same answer. |
+
 ## Start and inspect
 
 | Command | What it is for | Example |
@@ -12,15 +26,15 @@ refuse while CapCut is open, and take `--dry-run` (resolve, validate, report, wr
 | `close` | Quit CapCut and wait: writes are refused while it runs. | `capcutctl close` |
 | `contract` | The machine-readable command surface; --markdown renders the skill reference. | `capcutctl contract --markdown` |
 | `inspect` | Tracks, canvas and active timeline as JSON. | `capcutctl inspect --project NAME` |
-| `new` **T** | Create a project (clone of Preset 3, --blank, or --from a draft). | `capcutctl new --project NAME --blank --dry-run` |
-| `preflight` | Will this machine work: deps, artwork, SFX palette, drafts folder. | `capcutctl preflight` |
+| `new` **T** | Create a project: a copy of your draft "Preset 3", else an empty timeline (--blank), or --from a draft. | `capcutctl new --project NAME --blank --dry-run` |
+| `preflight` | Will this machine work: deps, artwork, SFX palette, drafts folder. And what failed in the last 7 days. | `capcutctl preflight` |
 | `profile` init\|show\|where | The effective style profile, its layers (bundled → yours → --profile), and init for your own. | `capcutctl profile where` |
 | `projects` | List CapCut drafts. | `capcutctl projects --json` |
 | `scenes` | Every clip: time, track, desc, media, source; --transcript adds what is said. | `capcutctl scenes --project NAME --transcript` |
 | `status` | Is CapCut running; optionally wait for it to close. | `capcutctl status --json` |
 | `timeline` | ASCII stacked timeline. | `capcutctl timeline --project NAME` |
 | `version` | Installed CLI version. | `capcutctl version` |
-| `help` | The full help text. | `capcutctl help` |
+| `help` | One line per command; `help NAME` for one command, --all for the full text. | `capcutctl help` |
 
 ## Talking head (A-roll)
 
@@ -166,7 +180,7 @@ Every option each command accepts, from `capcutctl contract`.
 - `endcard`: `--at` `--dry-run` `--hold` `--no-sfx` `--project` `--scale` `--text`
 - `ending`: `--dry-run` `--frame` `--no-sfx` `--out` `--profile` `--project`
 - `evals`: `--cases` `--json` `--record`
-- `export`: `--grid` `--no-gate` `--no-review` `--no-rulebook` `--out` `--overwrite` `--pause` `--profile` `--project` `--review-copy` `--review-model` `--rulebook` `--script` `--style` `--times` `--wait` `--xray`
+- `export`: `--as-is` `--grid` `--idle` `--no-gate` `--no-review` `--no-rulebook` `--out` `--overwrite` `--pause` `--profile` `--project` `--review-copy` `--review-model` `--rulebook` `--script` `--style` `--times` `--wait` `--xray`
 - `export-grid`: `--media` `--out` `--times`
 - `fade`: `--at` `--dry-run` `--in` `--out` `--plan` `--project` `--segments` `--track`
 - `find`: `--boxes` `--context` `--focus` `--kind` `--media` `--min-score` `--moments` `--refresh` `--region` `--says` `--settle` `--shows` `--strip`
@@ -191,7 +205,7 @@ Every option each command accepts, from `capcutctl contract`.
 - `oracle`: `--after` `--baseline` `--before` `--json` `--label` `--out` `--project` `--resource-noop` `--values`
 - `pace`: `--at` `--auto` `--cover` `--dry-run` `--max` `--min-gap` `--project` `--speed` `--track`
 - `polish`: `--dry-run` `--lead` `--motivated` `--no-interactions` `--no-sfx` `--no-transitions` `--project` `--track`
-- `preflight`: `--json` `--root`
+- `preflight`: `--brief` `--json` `--root`
 - `preview`: `--fps` `--from` `--max-minutes` `--native` `--no-cache` `--no-grade` `--out` `--project` `--resolution` `--to`
 - `profile`: `--dry-run` `--force` `--json` `--profile`
 - `projects`: `--json` `--root`
@@ -224,4 +238,5 @@ Every option each command accepts, from `capcutctl contract`.
 - `wrap`: `--dry-run` `--glow` `--no-ease` `--no-sfx` `--no-zoom` `--only` `--plan` `--project` `--text` `--track` `--words` `--zoom-at`
 - `xray`: `--crop` `--frame` `--frames` `--from` `--jev` `--json` `--lang` `--no-text` `--out` `--per-family` `--project` `--rounds` `--seed` `--speech` `--t` `--to` `--xray`
 - `zoom`: `--at` `--auto` `--dry-run` `--ease` `--hold` `--min-length` `--no-ease` `--plan` `--project` `--stress` `--to` `--track` `--words`
+- `help`: `--all`
 

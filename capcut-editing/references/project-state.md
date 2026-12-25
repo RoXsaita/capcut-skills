@@ -60,8 +60,7 @@ numbers from a live project.
   and leaves weak/ambiguous beats on the face. Inspect frames and `verify-shots` before treating
   a placement as true. See [broll.md](broll.md).
 - **Rendered graphics are `importVerified: false`** until the Mac checklist in the CLI's
-  `docs/mograph.md` passes on the CapCut build in use; `gate` reports it as a WARN.
-- **The rectangle spotlight (Q04)** is still behind its harvest gate; use `punch` or `callout-box`.
+  `docs/mograph.md` passes on the CapCut build in use; `gate` reports it as a NOTE.
 
 ## Build state
 

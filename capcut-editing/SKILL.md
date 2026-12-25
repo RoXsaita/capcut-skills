@@ -21,7 +21,7 @@ Everything after sign-off is one command.
 ## 0. Setup and the one style question
 
 `capcutctl` must be on PATH (see the CLI's SETUP.md; ffmpeg required; Playwright + Chromium for
-graphics). Run `capcutctl preflight` once and read its non-blocking rows.
+graphics). Run `capcutctl preflight` once: it checks this Mac, and says what failed in the last week.
 
 The creator's brand, styles and preferences live in **their profile**, outside every repo:
 `~/.config/capcutctl/profile.json`, merged over the CLI's shipped, brand-neutral defaults.
@@ -120,7 +120,7 @@ match/verify-shots, `build --edit`. On `ANCHOR_ORPHANED`, reword the `say` to wh
 
 ```bash
 capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json   # sentence → moment
-capcutctl verify-shots --project NAME --shots shots.json               # CONTRADICTED blocks
+capcutctl verify-shots --project NAME --shots shots.json               # exit 1 on CONTRADICTED: change that shot
 ```
 
 Edit `shots.json`: a weak match means another moment, a still or a graphic; full face is the last
@@ -173,9 +173,9 @@ production script (often `tools/levels.py`) has a `sig-endcard` line that sets `
   carries the keyword in the last 2–4s; the profile's `ending.auto` follow ender comes after.
 - **Ending:** the profile's `ending.auto` appends the 3-second follow ending after the last
   frame, opening on that frame; nothing to write. `"ending": false` skips it; `"ending": { "pill":
-  "…", "badge": "2" }` swaps the copy for one video (a two-parter). Read `stages.ending.captured`:
-  `approximate` non-empty means the opening frame is not exact (eased keys, masks, effects on the
-  last clip); `onTop` lists layers CapCut draws over it (the endcard) that cut away at the seam.
+  "…", "badge": "2" }` swaps the copy for one video (a two-parter). Read the `ending` line that `build`
+  prints: "its first frame is not exact" names why (eased keys, masks, effects on the last clip);
+  "cut away where it starts" lists the layers that CapCut draws over it (the endcard).
 - **Brands:** `"logos": "auto"` pops each brand once, on its first surviving mention; a brand with no
   artwork becomes a text `brand-chip`. A versus video pops both or neither.
 - **Music:** a local `file` first. Give the brief (mood, where it opens up) to the creator's own
@@ -211,31 +211,28 @@ when the cut is final. After any layout change, run `capcutctl captions --reposi
 After keyframes that shrink or grow a circle face, run it with `--clamp`, then look at each move: no word
 may cross the face, even for a few frames.
 
-Fix every **FAIL**, then rebuild:
+The report gives the verdict, then only the rows that are not fine. **Each row prints its own fix, with a
+command that runs as it stands**; `--json` has every row. Fix every **FAIL**, then rebuild. This table has
+only what a row cannot decide for you:
 
-| Gate check | Usual fix |
+| Row | Decide |
 |---|---|
 | `hook` | Something moves after 0s and by 0.5s: a snap punch, a cut, or the hook super anchored early enough. A shot at 0s does not count |
-| `proof` / `first-picture` | The result shot at 0s in `shots.json` |
-| `max-static` | Put a `punch` or a graphic on the spoken beat inside each stretch first; never split a shot just to satisfy the gate. The FAIL lists up to 6 stretches (+N more); the JSON row has `stretches` [{gap, from, to}], worst first, and `value` is the worst gap |
+| `proof` / `first-picture` | The result shot at 0s |
+| `max-static` | A `punch` or a graphic on the spoken beat inside each stretch; never split a shot just to satisfy the gate. A NOTE is a stretch inside a finished clip: the export is measured |
 | `simultaneity` / `entrance-spacing` | Move one graphic to a different word; drop it if the camera already moves |
 | `template-repeat` | A different template, or drop the second one |
-| `safe-zones` | `params.layout` or `params.center` into the text band |
-| `graphic-sfx` | The cue is missing on this machine (`preflight`), or `"sfx": null` was set by mistake |
-| `chip-and-logo` | Remove the brand-chip; the logo pop already names the brand |
-| `same-screen-transitions` / `seam-variety` | Rebuild (motivated seams) — never decorate an A-roll splice |
-| `seam-silence` | An A-roll seam with a head over 0.30s, or tail+gap+head over 0.45s: run the `capcutctl ripple --from A --to B` the FAIL prints, exactly. WARN `not checked: no energy index for X`: run `cut` on that take (it writes the index). A deliberate pause: `--pause SECONDS` on `gate`/`export` |
-| `seam-words` | WARN: a cut runs through a sound, or the next clip says the last word again. Listen to 1s each side of each time it names; move the cut into the nearest quiet frame, or remove the repeat. A pass is not proof: it misses soft lead-ins, tails clipped by about 30 ms and missing sentences. `not checked (no transcript)`: run `cut` on that exact file, or listen |
-| `caption-face` | Captions at position 27 on full face (words end above y 1500, the apps' own text starts there), on the seam (67, y 640) on a split, and on a circle keep captions clear of the avatar — never frame centre. The FAIL ends with `capcutctl captions --reposition --project NAME`. Unnamed CapCut subtitle tracks and a track named plain `captions` count as captions, not graphic entrances |
-| `opening-snap` | Start the shot on its final framing: drop the snap keys, set the clip to the post-snap scale/position |
-| `clear-background` | `capcutctl layout background --project NAME`: deletes every blurred copy of the face, whoever added it, and puts the clear room plate in its slot. It also repairs CapCut's own canvas blur in place, so never send the user into CapCut to change the background fill |
-| `card-background` | A card or circle over black: set `brand.background.plate` in the user profile, then `capcutctl layout background --project NAME` (circles) or `--at SECONDS` (a card) |
-| `alpha-premultiplied` | Always reported. A FAIL: `capcutctl alpha --project NAME`. A WARN `not checked: FILE (missing\|unprobeable)` or `no project directory` is named in the hand-off, never read as a pass |
-| `layout-filled` | A split or circle stretch of 0.3s or more with no B-roll, still or mograph scene behind the face: fill it with `capcutctl layout broll`, or return to full face |
-| `caption-style` | `capcutctl captions --restyle --project NAME`: every word, Arabic or English, in one style (Changa ExtraBold 28, white, black stroke); text and timing kept |
-| `captions` | None: `capcutctl captions --project NAME`. To redo them (or two layers, `CAPTION_CONFLICT`): `capcutctl captions --replace --project NAME`, never `restore` or a `track.remove` spec |
-| `ending` | The follow ender (profile `ending.auto`, or `"ending": true`) or an `endcard` must run to the last frame. After a recut outside `build`, rerun `capcutctl ending --project NAME` |
+| `seam-silence` | Run the `ripple` it prints, exactly. A deliberate pause: `--pause SECONDS` on `gate`/`export`. "Not checked": run `cut` on that take, or let the export be measured |
+| `seam-words` (warn) | Listen to 1s each side of each time it names; move the cut into the nearest quiet frame, or remove the repeat. A pass is not proof: it misses soft lead-ins, tails clipped by about 30 ms and missing sentences |
+| `caption-face` | A FAIL is a word on the face; a warn is a word close to the chin: look at the frame. No room under the chin: move the face up or zoom less |
+| `clear-background` | Never send the user into CapCut for it: `layout background` also repairs CapCut's own canvas blur |
+| `captions` | None yet: run `captions`. To redo them, or with two layers: `captions --replace`, never `restore` or a `track.remove` spec |
+| `caption-style` | The command it prints keeps text and timing |
+| `ending` | After a recut outside `build`, run `capcutctl ending` again. Your own last clip is the ending when it is named `ender: …` |
 | `length` (warn) | Over 90s: say so in the hand-off; 45–60s is ideal, 75s fine |
+
+The gate finds things by name. Call face clips `face …`, a screen recording `screen: …` and your own end
+card `ender: …`; without a face it says `not checked`.
 
 The final gates below run on the export (`export`, or `gate --xray DIR`) and are measured on the
 export itself, not the draft. Speech timing comes from voice-band energy in the export's audio;
@@ -247,7 +244,7 @@ look at the waveform in `xray window` when the bed is loud.
 |---|---|
 | `first-word` | The first word lands after 0.5s: trim the head of the first clip. The onset needs 250 ms of sustained voice within 12 dB of the speech level, so an opening whoosh or music bed no longer passes and the start can read later than before |
 | `speech-gaps` | A silence over 0.7s between words: `capcutctl ripple`. A deliberate pause: `--pause SECONDS` on `export`/`gate` (it covers seams too), and say so in the hand-off |
-| `last-word` | The last word runs into the ender: extend the last face clip's tail |
+| `last-word` | The voice is cut at its end: extend the last face clip's tail |
 | `export-format` / `export-audio` | Not 1080x1920@30, no audio stream, or silence before the ender: fix the draft or the export settings, re-export |
 | `speech` | No transcript of the export: re-run with the X-ray's `--speech` (export does it) |
 | `export-loudness` / `loudness-jumps` | Integrated loudness outside -14 ±2.5 LUFS (`final.loudnessTolerance`): `capcutctl loudness --project NAME`, then re-export. A step over 6 LU in 1s is one segment much louder than its neighbour |
@@ -256,8 +253,8 @@ look at the waveform in `xray window` when the bed is loud.
 
 **WARN** rows are not blockers: in the hand-off, every WARN by name; NOTEs as one line. Gate
 `parked-tail` (clips parked past the end) is a WARN; `meta-restored`, `mograph-import` and
-`unseen-layers` are NOTEs, and an export X-ray (`gate --xray`) clears the last two unless it is
-another project's X-ray. Gate JSON always has `noted`.
+`unseen-layers` are NOTEs, and an export X-ray (`gate --xray`) clears the last two, and each NOTE about
+a finished clip, unless it is another project's X-ray.
 `export` judges with the profile and style the build recorded (`--profile`/`--style` override).
 `EXPORT_TAIL_PAST_CONTENT` (the draft runs past the edit's end): remove the parked clips with a
 `track.remove` or `segment.remove` spec, then `timeline.set` to the edit's length, and export again.
@@ -368,7 +365,7 @@ background command: waiting plus exporting can outlast a shell timeout.
 - Exit 0: done. Exit 1: exported, the gate fails; fix the rows.
 - Exit 2: stopped. The message names the fix (`EXPORT_MEDIA_*`: the command to run). Do that, then
   export again once.
-- Exit 4, `EXPORT_BLOCKED`: a rulebook check refused the film itself. Fix the edit. The same edit
+- Exit 6, `EXPORT_BLOCKED`: a rulebook check refused the film itself. Fix the edit. The same edit
   gives the same answer, so another export only takes the creator's screen again.
 
 `--review-copy` adds a small `final-720p.mp4` to send for review.

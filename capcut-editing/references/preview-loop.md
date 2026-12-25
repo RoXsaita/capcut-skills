@@ -14,8 +14,9 @@ capcutctl preview --project NAME --from 9 --to 15 --out preview.mp4
 you pass `--guide Y` (`--guide 960` is the half line, burned in red). It ends with a
 `frames: N in DIR (…)` line naming the files; `--sheet` wraps at min(n, 6) columns. Run `preview` at the default `--fps 6`,
 under the heavy lock when the environment sets one (`lockf -k "$CAPCUTCTL_HEAVY_LOCK" capcutctl preview …`).
-`PREVIEW_TOO_SLOW` (exit 3) means it would overrun `--max-minutes`: shorten `--from`/`--to`, or,
-when export is authorized, watch a non-final native render (`export --no-gate`) instead.
+`PREVIEW_TOO_SLOW` (exit 3) means it would overrun `--max-minutes`: shorten `--from`/`--to`, look at
+the slow files that it names, or, when export is authorized, watch a non-final native render
+(`export --no-gate`) instead.
 
 Use timestamped frames for source/action evidence, crops, caption space and camera
 rest/peak/return. Use a bounded proxy when the question requires playback, such as a
@@ -24,10 +25,9 @@ cut syllable or the time spent waiting for a result. Default previews are 360x64
 
 The proxy includes principal-video audio plus audio tracks, with clip volume, speed
 and native fade durations. Fades keep their original clip timing when previewing a
-subrange; the compositor mix preserves stereo. It does not reproduce native audio
-effects, volume keyframes or every visual effect. Review audible B-roll in CapCut too.
-Do not use the legacy split-screen renderer for delivery or add a proxy-only limiter
-that conceals clipping in the actual project.
+subrange; the compositor mix preserves stereo, and volume keyframes count. It does not draw
+CapCut's own text (captions), and it does not reproduce native audio effects or every visual
+effect. Review audible B-roll in CapCut too.
 
 ## Before final delivery
 
@@ -47,10 +47,10 @@ and canvas, fps and length against the project. It exits 1 on a FAIL and lists e
 time. Pass those times to `export-grid --times` and look before you fix anything.
 
 The export command invokes CapCut's real rendering engine through a bounded macOS native
-UI bridge; it is not a headless renderer. It needs CapCut open on Home or the requested
-project and briefly needs app focus. It checks project identity, stages a unique output,
-checks duration and decoding, and preserves the prior output if rendering fails. Unknown
-controls or lost focus are named failures; do not blindly retry clicks or claim success.
+UI bridge; it is not a headless renderer. It opens CapCut by itself, waits for its turn, for an
+unlocked screen and for the creator's hands, and closes the CapCut that it opened. It checks
+project identity, stages a unique output, checks duration and decoding, and preserves the prior
+output if rendering fails. A failure has a name and says what to do: do that, never a loop.
 
 Inspect the actual export grid at changed shots and camera rest/peak/return, including the
 opening and ending. Check that the pictured prompt, action, price and result match the
