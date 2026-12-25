@@ -116,10 +116,9 @@ The user said not to ask: go on, and put the lines you kept, dropped and moved i
 **Prep before the A-roll exists** builds nothing. Write edit.json with `say` anchors from the
 script lines (no `at` seconds, no `shots`), render graphics with `mograph preview` on the real
 text, draft the scenes and the music brief, and put open questions in `notes`. Never build into a
-placeholder face: `say` without a transcript refuses (`ANCHOR_NO_WORDS`), `at` is never
-re-anchored, and `shots` apply once per shots.json hash (`build --force` re-applies them only when
-every clip they placed is gone). Once the take lands, run the normal loop: cut, sign-off,
-match/verify-shots, `build --edit`. On `ANCHOR_ORPHANED`, reword the `say` to what Whisper heard.
+placeholder face: `say` without a transcript refuses (`ANCHOR_NO_WORDS`), and `at` is never
+re-anchored. Once the take lands, run the normal loop: cut, sign-off, match/verify-shots,
+`build --edit`. On `ANCHOR_ORPHANED`, reword the `say` to what Whisper heard.
 
 ## 2. The shot list
 
@@ -140,6 +139,9 @@ capcutctl verify-shots --project NAME --shots shots.json               # exit 1 
 the rest: a portrait window goes into the framed card with the face as the circle, a landscape recording
 into the split. A clip that you add yourself with `capcutctl add` is not framed yet: run the
 `layout broll` line that `add` prints, with the row of the action, then `layout auto`.
+
+To change a shot later, change the file and run `build` again. A new shot comes in, a changed one is
+placed anew, a dropped one goes. Every other shot stays as it stands, with what was changed on it in CapCut.
 
 `match` needs a take of `rl2`, the screen recorder of this kit's author: it writes a list of the screen's
 changes and clicks beside the video. Any other recording gives `MATCH_NO_CHANGES`: search it with
@@ -223,7 +225,7 @@ capcutctl build --project NAME --edit edit.json          # exit 1 while the gate
 capcutctl gate --project NAME                            # re-check on its own at any time
 ```
 
-`build` applies, in order: reviewed shots (once) → `layout auto` → stress pushes → graphics and
+`build` applies, in order: reviewed shots → `layout auto` → stress pushes → graphics and
 `scenes` on their words with their sounds → logo pops → endcard → follow ending → motivated seams →
 music bed → loudness → duck → gate.
 Every stage replaces its own output; an unchanged plan on an unchanged cut is a no-op.

@@ -20,8 +20,8 @@ capcutctl ramp --project NAME --segment ID --speed 20 --dry-run         # ramp t
 capcutctl qa --project NAME --times 18.6 --expect "18.6=Publish"        # the composited frame shows it
 ```
 
-`match` is a first pass, not proof. `build` applies the reviewed `shots.json` once, then
-`layout auto`; use `punch`, `ramp` and `pace` for the per-shot timing it cannot infer.
+`match` is a first pass, not proof. `build` places the reviewed `shots.json`, then `layout auto`, and
+follows the file when it changes; use `punch`, `ramp` and `pace` for the per-shot timing it cannot infer.
 
 `match` scores spoken words against OCR words (word-based; Levantine fillers are stopwords), and
 an Arabic or English action verb (`اضغط`, `افتح`, click, open…) marks the sentence as an action.
@@ -39,12 +39,13 @@ example a closer look at one part of a landscape recording:
 ```json
 { "id": "s4", "sentence": "the price is here", "decision": "place",
   "ops": [
-    { "op": "clip.add", "media": "SCREEN.mp4", "at": 3.1, "duration": 3.6, "src": 40, "track": "screen",
-      "volume": 0, "desc": "screen: price" },
-    { "op": "layout.broll", "selector": { "desc": "screen: price" }, "row": 300, "scale": 1.6 } ] }
+    { "op": "clip.add", "id": "price", "media": "SCREEN.mp4", "at": 3.1, "duration": 3.6, "src": 40,
+      "track": "screen-wide", "volume": 0, "desc": "screen: price" },
+    { "op": "layout.broll", "selector": { "id": "price" }, "row": 300, "scale": 1.6 } ] }
 ```
 
 Paths are relative to the file. The tool measures the recording. A list needs `[ ]` around its entries.
+Landscape shots stand on the lane `screen-wide`: a framed card wants the lane `screen` for itself.
 
 ## Build each shot from evidence
 
