@@ -2,6 +2,7 @@
 
 `capcutctl build --project NAME --edit edit.json` compiles this file into the finished project.
 Paths are relative to the plan file. Unknown top-level keys refuse, so a typo is never ignored.
+No take, but a sound file for each voice line? That film has a plan of its own: [film-plan.md](film-plan.md).
 
 ```json
 {
