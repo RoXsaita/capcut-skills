@@ -178,7 +178,7 @@ production script (often `tools/levels.py`) has a `sig-endcard` line that sets `
   last clip); `onTop` lists layers CapCut draws over it (the endcard) that cut away at the seam.
 - **Brands:** `"logos": "auto"` pops each brand once, on its first surviving mention; a brand with no
   artwork becomes a text `brand-chip`. A versus video pops both or neither.
-- **Music:** a local `file` first. Give the brief (mood, where it opens up) to the creator's own
+- **Music:** a local `file` first, a fresh one per video. Give the brief (mood, where it opens up) to the creator's own
   music tool, wait for the WAV and pass `file`. `prompt` uses a paid Gemini/Lyria key: only when
   the creator or the profile allows it. Without either, `build` refuses before its first write
   (`MUSIC_BRIEF_REQUIRED` / `NO_API_KEY`, pointing at `sound.music.file`), so nothing is half-built.
@@ -313,6 +313,9 @@ by energy yourself.
    visible typed command, Enter or click with no `polish:click`/`polish:type` cue, find the frame,
    run `capcutctl sfx --project NAME --sound click --cues AT:DUR --dry-run` (`typing`, `click` or
    `enter`), then the same without `--dry-run`. Overlaps take the next lane by themselves.
+   **Search the creator's own sound library first**, when the profile names one
+   (`brand.house.sound.library`): check the licence there and place it with `--file`. Make a
+   new sound only when nothing fits, then add it to the library, so the next video can use it.
    Word swaps and local sounds use `capcutctl sfx --project NAME --file PATH --cues AT[:DUR]`,
    never an alpha-0 video carrier or a cloned segment; `add` refuses audio files (`ADD_AUDIO`)
    and points here. Overlapping cues take the next lane (`sfx-keys-2`…); exact repeats are
