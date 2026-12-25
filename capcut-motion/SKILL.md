@@ -154,6 +154,8 @@ ideas count toward the last-3 rule too.
   never a title or a large fill.
 - **One family**, the profile's, plus its mono. Every move is on a named curve
   ([easings.md](references/easings.md)). Opacity resolves before movement.
+- **Motion graphics match the footage.** A graphic beside a recording copies that recording's tones, type and layout.
+- **Recreate prompts.** When the creator says they asked Claude something, use the `claude-prompt` scene: typed in a phone-friendly line length, with `sfx --sound typing|enter`, opening on the real recording where possible.
 - **Every graphic serves a spoken beat.** It starts on its word and is gone when the idea is.
 - **Real material over illustration, illustration over stock.** Captured UI is shown, not
   redrawn.
@@ -186,7 +188,7 @@ ideas count toward the last-3 rule too.
 | `kit/examples/Terminal.tsx` | Block climb, as code |
 | `kit/scripts/sync-profile.sh` | The profile and its fonts into a Remotion project |
 | `kit/scripts/stills.sh` | Render the frames you will inspect |
-| `kit/scripts/render-alpha.sh` | ProRes 4444 with alpha (refuses temp dirs and scratchpads), then the `capcutctl add --generated` lines: top-half under the face, full-frame `--layer top` |
+| `kit/scripts/render-alpha.sh` | ProRes 4444 with alpha (refuses temp dirs and scratchpads), then the `capcutctl add --generated` lines: top slot under the face, full-frame `--layer top` |
 
 ## What this skill does not do
 

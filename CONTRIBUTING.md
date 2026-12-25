@@ -21,9 +21,6 @@ first; then run `scripts/sync-cli.sh PATH_TO_CLI_CLONE`, which refreshes
 refuses a CLI tree with uncommitted changes or a detached HEAD; sync from a
 clean `git worktree add` checkout of the CLI branch.
 
-If you previously installed the four-skill layout, remove the retired
-`capcut-editing-talking-head` and `capcut-editing-screen-recording` links.
-
 ## Ground rules
 
 - One job per pull request. Never force-push `main`.
@@ -31,13 +28,12 @@ If you previously installed the four-skill layout, remove the retired
 - The style targets live in the CLI's `presets/profile.json`. `style.md` is
   provenance; keep measured facts there, and never restate a rule the profile
   owns (the validator rejects the retired ones).
-- The retired helpers in `docs/retired-scripts.md` are replaced by the CLI.
-  Extend `capcutctl` for runtime behavior; top-level `scripts/` contains this
+- Extend `capcutctl` for runtime behavior; top-level `scripts/` contains this
   repository's validation checks.
 
 ## Install
 
-From the root of this clone, symlink the four skill directories into the agent you use.
+From the root of this clone, symlink the three skill directories into the agent you use.
 This example selects Codex; set `agent_skills` to another agent's skills directory as needed.
 Existing installations are skipped so the command cannot nest links inside an installed skill
 or overwrite unrelated customizations. Review an existing entry before replacing it.

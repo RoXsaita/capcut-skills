@@ -7,7 +7,7 @@ to understand a number, not to override the profile.
 
 One deliberate change of direction: the hand edits were hard-cut, almost text-free and had no
 animation (see "What the hand edits did not do"). The goal is now a **highly animated,
-ready-to-post** short, so the profile adds keyword supers, counters, callouts, a CTA card and a
+ready-to-post** short, so the profile adds keyword supers, counters, callouts and a
 hook title — rendered with `mograph` — while keeping what measured well here: the seam formula,
 the sound lead, the speed ramps, overlays-only, no rotation, even-frame durations.
 
@@ -37,7 +37,7 @@ exactly the gap this file exists to close.
 | Text | essentially none (one element) |
 
 The author cuts hard and lets **sound + speed** carry the edit. Breath where a result or a line must be read; punch where the cut is the point. A move that adds neither clarity, emotion, nor momentum stays off the timeline. Adding a *video effect* or a colour grade
-is a style change — confirm first. Adding a **transition + its paired sound** is not; that is his
+is a style change — confirm first. Adding a **transition + its paired sound** is not; that is the
 normal seam, and omitting it is what makes CLI output read as mechanical.
 ## The seam formula — the single most copyable thing in this file
 
@@ -131,7 +131,7 @@ offset; do not quantize it away.
 
 ## Presets
 
-`Preset 3` is a **branded endcard**, 7.43s, with all content parked at the end of the timeline
+`Preset 3`, the author's own draft, is a **branded endcard**, 7.43s, with all content parked at the end of the timeline
 (68.83→76.27s of a 76.27s project). Assets: a full-frame 1080×1920 brand-colour frame PNG, a
 full-frame white circle-ring PNG, a 1080×1080 animated circle GIF, plus two clips.
 
@@ -194,7 +194,7 @@ Compression = source seconds consumed per screen second on the B-roll track.
 
 Speeds actually used: **20–100×** for an agent working (reference A: 260s→2.6s, 463s→4.6s),
 **2–4×** for navigating and typing (reference B: 2.0 / 2.2 / 3.1 / 4.0), **1.0×** for the thing
-he is naming right now, **0.4–0.7×** for the payoff. Reference A ends on 0.4×.
+that the voice names right now, **0.4–0.7×** for the payoff. Reference A ends on 0.4×.
 
 ## Motion — measured examples
 
@@ -231,12 +231,10 @@ keyword supers are emphasis on top of them (the Captions row above describes the
 library only). No colour grade, no CapCut loudness normalisation, no AI beat sync — those
 verdicts still stand.
 
-### Eased keyframes exist and are underused
+### Moves are eased
 
-*(library)* 57 keyframe points across 10 projects use **`FreeCurveInOut`** (real bezier
-`left_control` / `right_control` handles) rather than `Line` — `reference C` alone has 16.
-Both grok builds are 100% `Line`. A linear scale punch reads mechanical; an eased one reads like
-a camera. Harvest one `FreeCurveInOut` point from a real draft rather than inventing handles.
+A linear scale punch reads mechanical; an eased one reads like a camera. `zoom`, `punch` and `keyframe`
+write CapCut's own eased keys by default (`--no-ease` turns it off).
 
 ### Motion should follow a visible subject
 

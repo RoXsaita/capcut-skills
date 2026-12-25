@@ -93,8 +93,8 @@ right to left, with punctuation on the reading end. Keep copy to **1–3 words**
    One scene without a plan: `capcutctl mograph add --project NAME --scene word-slam --params JSON --say WORDS --dry-run`.
    With `--scene`, `--say` starts the scene **on** the word; a template still leads it.
 5. **The gate** treats a scene as full-frame by design and as carrying its own sound. It still
-   counts the scene for crowding and spacing. `mograph-import` stays a WARN until the Mac
-   import checklist in the CLI's `docs/mograph.md` passes. Name that WARN in the hand-off.
+   counts the scene for crowding and spacing. `mograph-import` stays a NOTE until the Mac
+   import checklist in the CLI's `docs/mograph.md` passes, or an export X-ray clears it.
 
 ## Renders, rerender and refusals
 
@@ -107,8 +107,8 @@ right to left, with punctuation on the reading end. Keep copy to **1–3 words**
   move in CapCut included; the output says `moved: {from, to}` when that differs from the
   render), and keeps its sidecar `sfx` and `allowUnsafe`. `--no-sfx` and `--allow-unsafe`
   override them: `capcutctl mograph rerender --project NAME --id ID --params JSON --no-sfx`.
-- **Refusals.** `CAPCUT_RUNNING` comes before anything renders (quit CapCut first).
-  `MOGRAPH_CANVAS`: the draft's canvas is not the profile's canvas (a landscape draft, say); use a
+- **Refusals.** `CAPCUT_RUNNING` comes before anything renders: `capcutctl stage start --project NAME`
+  works on a copy while CapCut is open, or `capcutctl close` first. `MOGRAPH_CANVAS`: the draft's canvas is not the profile's canvas (a landscape draft, say); use a
   profile whose canvas matches. `MOGRAPH_SAFE_ZONE`: a template's readable text sits in a
   platform-UI zone; it refuses before encoding and names a `suggestCenter`. Put that in
   `params.center` and render again.

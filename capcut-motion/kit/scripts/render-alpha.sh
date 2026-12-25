@@ -7,7 +7,7 @@
 # For alpha the composition must render on a transparent stage
 # (`<Stage transparent>`); an opaque black stage exports as black, not clear.
 # `--opaque` skips the alpha pixel format for graphics that fill their slot
-# (the top half of a split-screen, say) and do not need it.
+# (the top slot of a split-screen, say) and do not need it.
 #
 # The output is a *generated* asset: there is no editable original to relink,
 # so `capcutctl add` needs `--generated`. Keep the .mov somewhere durable:
@@ -74,9 +74,10 @@ cat <<EOF
 
 Place it (fill in project, time and duration; the track is created if missing).
 
-A top-half graphic goes under the face, and \`capcutctl layout auto\` opens the split onto it:
+A top-slot graphic (1080x960) goes under the face; \`capcutctl layout auto\` opens the split onto it:
 
   capcutctl add --project NAME --media "$out" --at START --dur SECONDS --track broll --volume 0 --generated --desc "$comp"
+  capcutctl layout broll --project NAME --at START --track broll --row 480
 
 A full-frame graphic goes over the face, below the mograph and caption lanes (no layout auto):
 

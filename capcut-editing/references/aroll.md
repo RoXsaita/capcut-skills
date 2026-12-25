@@ -7,7 +7,7 @@ path is **one analysis → one semantic review → one dry run → one build →
 one doctor-gated hand-off**, then stop for sign-off.
 
 ```bash
-capcutctl cut FACE.mp4 --lang ar
+capcutctl cut FACE.mp4                      # --lang CODE when the speech mixes two languages
 capcutctl cut FACE.mp4 --keep 0,2,3,6-10 --order 0,2,3,6,7,8,9,10 --dry-run
 capcutctl cut FACE.mp4 --keep 0,2,3,6-10 --order 0,2,3,6,7,8,9,10 --project NAME
 capcutctl scenes --project NAME --transcript
@@ -31,9 +31,12 @@ editorial flags:
 `cut --review decisions.json` takes the same decision as a durable v1 file.
 
 **`FIRST_WORD_CLIPPED` blocks, and `--force` never overrides it.** Listen to the seam first. If
-Whisper stretched the word's start back over silence (the audio is fine), back up
-`FACE.aroll.json`, correct that word's `start` in it, and rerun the same cut. If the word really
-is clipped, recover it with `--recover-beat`.
+Whisper stretched the word's start back over silence (the audio is fine), correct that word's
+`start` in `FACE.aroll.json` and run the same cut again. If the word really is clipped, recover it
+with `--recover-beat`.
+
+**The number of a finding is a time in the recording** (`move b3 IN to 12.345`). `--trim-beat` wants the
+distance from the edge in the table, inward: `3:in=0.21` starts beat 3 later, `3:out=-0.21` ends it earlier.
 
 **`SEAM_REPEAT`** (the same words either side of a seam; it can false-positive on common bigrams)
 and **IN `LOUD_BOUNDARY`** (the IN lands inside sound; there is no auto-repair, and `--trim-beat`
@@ -44,8 +47,8 @@ change the beat or the order.
 followed by another beat) are warnings only. They print with the lint and are written to the
 plan's `cta` key (`FACE.plan.json`); the CTA still goes last (`--order`).
 
-The `scenes --transcript` audit joins transcript segments that overlap a clip boundary, so a
-boundary word can appear twice; it is an audit feed, not proof.
+`scenes --transcript` prints the words that are heard in each clip, by the time of each word. Whisper
+has these times, so it is an audit feed, not proof.
 
 ## Your job: the calls a transcript cannot make
 
@@ -56,8 +59,9 @@ surviving script aloud or in sequence and make the calls a transcript cannot mak
 - **which take** — speakers warm up as they go, so the last is usually best
 - **which instance of a repeated line** — the house rule: *"generally the last cut of a specific thing
   is better."* Sanity-check that the last is also the most complete; it usually gains a word
-- **false starts** — a short beat whose full version appears later. These often do *not* cluster
-  as duplicates, because the complete version continues past the shared opening
+- **false starts** — a short beat whose full version appears later. `cut` marks a probable one
+  `false start?` in its table, and leaves it out when it is sure. Read each one: a speaker also repeats an
+  opening on purpose
 - **near-duplicates the clustering missed** — different phrasings of one idea
 - **running order** — use `--order` when later retakes belong earlier, or when source order is not
   the clearest hook → explanation → proof → payoff → CTA
@@ -86,9 +90,8 @@ doctor check is the structural review. Use a rendered diagnostic before approval
 user explicitly asks for a proxy/render, or lint or the user reports a named problem which
 cannot be answered from the transcript, acoustic index, or source ranges.
 
-`--force` alone is not a render trigger. If every remaining finding is an exact 1×
-source-contiguous neighbor, verify those ranges and document the linter false positive; do not
-render hundreds of frames to prove that no source audio was removed.
+`--force` alone is not a render trigger. Two kept sentences that the voice runs on between, without a
+pause, become one clip by themselves, so they need neither `--force` nor a render.
 
 After approval, or for a specific observed defect, use the smallest targeted diagnostic:
 
@@ -98,8 +101,7 @@ After approval, or for a specific observed defect, use the smallest targeted dia
 - composed visual work after A-roll approval, where `doctor` cannot validate pixels
 
 `--force` is not an editorial shortcut. Use it only after inspecting the named finding and
-recording why it is safe, such as two adjacent selected beats whose source ranges are exactly
-contiguous. Flag any bad seam by timecode; each one is useful calibration evidence.
+recording why it is safe. Flag any bad seam by timecode; each one is useful calibration evidence.
 
 This produced a cut the user reviewed and called perfect, with "literally no mistakes".
 
@@ -145,8 +147,7 @@ This produced a cut the user reviewed and called perfect, with "literally no mis
 Before A-roll approval, the `doctor` check is the default structural QA. Do not generate a full
 motion proxy, all-cuts contact sheet, top-level `capcutctl review` bundle, or render
 re-transcription unless the user explicitly requests a portable artifact or lint or the user
-reports a named defect that needs one. `--force` by itself does not justify a render; exact 1×
-source-contiguous findings are resolved by inspecting the joined source ranges.
+reports a named defect that needs one. `--force` by itself does not justify a render.
 
 When a specific defect exists, use the smallest check that answers it:
 
@@ -160,39 +161,8 @@ When a specific defect exists, use the smallest check that answers it:
   review. It is not the same as `capcutctl cut --review decisions.json`, which consumes an
   editorial decision file.
 
-Only use `--force` after the named finding has been inspected and its safety is documented. An
-exact source-contiguous neighbor pair can be a linter false positive because the OUT boundary is
-evaluated alone even though no source audio is removed. `--force` must never substitute for an
-incomplete sentence, clipped word, or unsafe trim.
-
-## Rooms for improvement
-
-Known-weak, in the order worth fixing:
-
-- **The lint margin is one example wide.** 0.28 s accepted vs 0.35 s rejected. Every future cut the user
-  signs off on should be appended to a calibration set, and the thresholds re-derived. Ask the user to
-  flag bad seams by timecode; each one is a labelled negative.
-- **No breath detection.** Breaths sit around −45 dB and currently read as silence. They are
-  usually worth keeping at a sentence start and cutting mid-phrase. `head_silence` cannot tell
-  them apart from room tone; a spectral check (breath is broadband, room tone is not) would.
-- **No pitch/prosody signal.** A sentence that ends on falling pitch is a safe cut; one on rising
-  pitch is mid-thought. This would replace the fragile silence heuristic with the thing the ear
-  actually uses.
-- **No loudness matching across seams.** Two clips from different parts of a take can differ by a
-  few dB and the join is audible even with perfect timing. Measure per-clip LUFS and flag
-  outliers.
-- **The video side of a seam is unchecked by machine.** The contact sheet is read by eye. Frame
-  differencing across each cut pair would flag head-position jumps automatically.
-- **Take detection is automated** (`detect_takes` — a long silence or the opening line
-  coming round again). You still choose which take to keep.
-- **Exact source-contiguous neighbors can false-positive lint.** The linter should evaluate the
-  joined pair and exempt a boundary when one beat ends exactly where the next begins at 1×.
-- **Semantic defects are only proposed, not decided.** Incomplete sentences, repeated CTA starts,
-  and retakes recorded at the end still need an agent to remove/reorder them. Future handout
-  warnings can make that review faster, but should not pretend to understand the argument.
-- **End-to-end editorial review remains with the user.** `doctor` validates the project
-  structure; the user can review the actual editorial result in CapCut. Render-based checks are
-  available when a specific discrepancy is reported.
+Only use `--force` after the named finding has been inspected and its safety is documented. It must
+never substitute for an incomplete sentence, clipped word, or unsafe trim.
 
 ## Face reframe — opt-in
 

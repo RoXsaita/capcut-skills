@@ -20,7 +20,7 @@ to the maintained CLI commands, for example:
 
 ```bash
 capcutctl cut /path/to/face.mp4
-capcutctl find "Build" --media /path/to/screen.mp4 --shows --refresh
+capcutctl find "Build" --media /path/to/screen.mp4 --shows
 ```
 
 Indexes cache under `~/Downloads/.video-index/` as
@@ -44,7 +44,7 @@ numbers from a live project.
   fails `clear-background` on any blurred face copy; `layout background` deletes it and lands the
   plate. Never add CapCut's Blur effect or Background → Blur by hand.
 - **One caption style.** English words match the Arabic ones exactly: Changa ExtraBold, size 28,
-  white, black stroke (2026-10-11: "I want the English captions to match the Arabic ones").
+  white, black stroke.
   `captions` writes it; `gate` fails `caption-style` on any word that differs; `captions
   --restyle` fixes an existing track without touching text or timing.
 - **Alpha overlays are premultiplied.** CapCut reads ProRes alpha premultiplied; a straight file
@@ -57,11 +57,10 @@ numbers from a live project.
 ## Known open, project-wide
 
 - **`capcutctl match` is a first pass, not proof** — it scores sentences against change-moments
-  and leaves weak/ambiguous beats on the face. Inspect frames and `verify-shots` before treating
-  a placement as true. See [broll.md](broll.md).
+  and leaves weak/ambiguous beats on the face. Look at the frames before you take a placement for
+  true. See [broll.md](broll.md).
 - **Rendered graphics are `importVerified: false`** until the Mac checklist in the CLI's
-  `docs/mograph.md` passes on the CapCut build in use; `gate` reports it as a WARN.
-- **The rectangle spotlight (Q04)** is still behind its harvest gate; use `punch` or `callout-box`.
+  `docs/mograph.md` passes on the CapCut build in use; `gate` reports it as a NOTE.
 
 ## Build state
 

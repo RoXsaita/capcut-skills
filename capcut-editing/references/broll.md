@@ -11,8 +11,8 @@ Full face is the last resort.
 ## The loop
 
 ```bash
-capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned
-capcutctl verify-shots --project NAME --shots shots.json                # blind before/action/after; CONTRADICTED blocks
+capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned (rl2 takes)
+capcutctl verify-shots --project NAME --shots shots.json                # a hint: the words on screen around each start
 capcutctl find "Publish" --media SCREEN.mp4 --shows --strip             # when is it on screen (with frames)
 capcutctl find --media SCREEN.mp4 --moments                             # rl2 takes: when did anything change
 capcutctl punch --project NAME --on Publish --segment ID --dry-run      # eased push onto a named element
@@ -20,8 +20,8 @@ capcutctl ramp --project NAME --segment ID --speed 20 --dry-run         # ramp t
 capcutctl qa --project NAME --times 18.6 --expect "18.6=Publish"        # the composited frame shows it
 ```
 
-`match` is a first pass, not proof. `build` applies the reviewed `shots.json` once, then
-`layout auto`; use `punch`, `ramp` and `pace` for the per-shot timing it cannot infer.
+`match` is a first pass, not proof. `build` places the reviewed `shots.json`, then `layout auto`, and
+follows the file when it changes; use `punch`, `ramp` and `pace` for the per-shot timing it cannot infer.
 
 `match` scores spoken words against OCR words (word-based; Levantine fillers are stopwords), and
 an Arabic or English action verb (`اضغط`, `افتح`, click, open…) marks the sentence as an action.
@@ -30,14 +30,37 @@ when too little would stay on screen, becomes a flag (reason `overlaps-next`). `
 refuses overlapping screen shots on one track with `CLIP_OVERLAP`: shorten or drop one in
 `shots.json`, then apply again.
 
+### An entry of `shots.json`
+
+The short form is in the hub (SKILL.md §2): `decision`, `media`, `timeline`, `source`. `"row"` picks the
+source row that a landscape recording is framed on. An entry with its own `ops` says exactly what to do, for
+example a closer look at one part of a landscape recording:
+
+```json
+{ "id": "s4", "sentence": "the price is here", "decision": "place",
+  "ops": [
+    { "op": "clip.add", "id": "price", "media": "SCREEN.mp4", "localize": true, "at": 3.1, "duration": 3.6, "src": 40,
+      "track": "screen-wide", "volume": 0, "desc": "screen: price" },
+    { "op": "layout.broll", "selector": { "id": "price" }, "row": 300, "scale": 1.6 } ] }
+```
+
+`"localize": true` copies the recording into the project: CapCut may not open a file that lies outside it.
+Paths are relative to the file. The tool measures the recording. A list needs `[ ]` around its entries.
+Landscape shots stand on the lane `screen-wide`: a framed card wants the lane `screen` for itself.
+
+An entry that has `ops` goes by them alone, and `match` writes `ops` into every shot that it places. To move
+such a shot, change the numbers in its `ops`, or take `ops` out: then `timeline` and `source` count.
+
 ## Build each shot from evidence
 
 Start from a reviewed `capcutctl match --project NAME --screen FILE` shot list when one
 exists. A weak match (`flag` / `none`) means another moment, a still or a graphic. Full face
 is the last resort. Then
 keep the exact narration phrase, source file/range, timeline range and inspected evidence
-together. `match --apply` writes only through `layout.screen` / `add` / `pace` / `punch` /
-`ramp`. `verify-shots` is the blind before/action/after check; CONTRADICTED blocks the build.
+together. `match --apply` places, frames, paces and ramps the shots. It adds no zoom: `punchOn` in the list
+names what the sentence is about, for your own `capcutctl punch --on`. Look at the frames of each
+shot. `verify-shots` is a hint for that, not a judge: it only reads the words on screen in the half
+second around the start of a shot, and it has called good shots CONTRADICTED.
 
 - **Verify the verb.** For a click or change, inspect before/action/after frames or a short
   source playback. A labelled button alone proves neither a click nor a successful result.
@@ -66,7 +89,7 @@ Scene detection alone misses what matters most: a `+` clicked, a dropdown openin
 flipping. Detect locally, label with a model:
 
 1. **Detect** every change without a model: `find --moments` on rl2 takes (the recorder's own
-   per-frame change signal), otherwise `find --shows --refresh` OCR on the whole recording.
+   per-frame change signal), otherwise `find "WORDS" --shows` OCR on the whole recording.
    A vision model is for *labelling* candidate moments, never for detecting them.
 2. **Label** only the stable states and the changed regions at the moment of change: what app
    and page, what was done, what the result was.
@@ -80,8 +103,8 @@ flipping. Detect locally, label with a model:
    intended element.
 2. Pad 6–10% per side and clamp to the frame.
 3. Let the CLI do the transform: `punch` / `keyframe --focus X,Y,W,H` compute scale and position
-   from the source rectangle. The profile caps punches (`camera.punchMax`); beyond that, choose a
-   tighter shot instead of a bigger zoom.
+   from the source rectangle. A punch over about 1.6 reads soft: choose a tighter shot instead of a
+   bigger zoom.
 4. Ease in, hold while the narration covers it, ease out — the CLI's default curve.
 5. `callout-box` rectangles are canvas pixels on a static shot: read the shot's on-canvas rect
    from `qa`, convert the source box, and confirm on `mograph preview --background` of that frame.
@@ -100,7 +123,7 @@ outcome this whole toolkit exists to avoid. `add` refuses it now (`PREFRAMED_MED
 
 | Tempting ffmpeg pass | What it costs the editor | The CapCut-native verb |
 |---|---|---|
-| `crop=` to the split-screen half | Cannot reframe, re-zoom, or change layout | `capcutctl layout broll --row PIXEL_ROW` |
+| `crop=` to the top third of a split | Cannot reframe, re-zoom, or change layout | `capcutctl layout broll --row PIXEL_ROW` |
 | `crop=` a landscape capture (1920×1050) | Same | `capcutctl layout broll --at SECONDS --track N --row R --scale S` |
 | `crop=` a portrait window capture | Same, and the window treatment is lost | `capcutctl layout screen --media FULL.mp4` |
 | `-ss`/`-t` to cut a subclip | Can only extend inside your window | `add --src S --dur S` on the whole file |
@@ -113,13 +136,14 @@ Rendered media is allowed for one thing only: `mograph` graphics, imported `--ge
 **Landscape or portrait decides the verb.** `layout screen` is the indigo card for portrait
 window captures only (width/height ≤ 1); it sizes the frame from the recording's dimensions
 (unchanged for 720×1050) and the new material carries `capcutctl_origin`. A landscape capture
-refuses there with `SCREEN_NEEDS_PORTRAIT_WINDOW`: frame it natively in the split with
-`layout broll --row R --scale S`. Without `--scale`, a landscape capture refuses with
-`BROLL_NEEDS_SCREEN_LAYOUT`, whose `details.minScale` is the scale that fills the half; pass
+refuses there with `SCREEN_NEEDS_PORTRAIT_WINDOW`: frame it natively in the split, in the top third
+(y 0–640), with `layout broll --row R --scale S`. `shots.json` does this by itself; after a plain
+`add`, run the line that `add` prints. Without `--scale`, a 16:9 capture refuses with
+`BROLL_NEEDS_SCREEN_LAYOUT`, whose `details.minScale` is the scale that fills the top third; pass
 that or larger.
 
 **`BROLL_TOO_SHORT` has two meanings.** From `layout broll` (exit 2), an explicit `--scale` is
-below the half-height minimum: raise it to `details.minScale` (scales within 1% snap up, and the
+too small for the top third: raise it to `details.minScale` (scales within 1% snap up, and the
 `framed[]` row reports `snapped`; `BROLL_TOO_SMALL` is the same refusal for width and also names
 the overall minimum). From the B-roll lint (`gate`, `finish`), the B-roll is under 0.8s on
 screen: lengthen or drop the shot. Crop/frame/framing params no longer switch the scale guard off.
@@ -162,12 +186,6 @@ B-roll shares the frame with the speaker via a layout (circle inset, split scree
 card) — it does not replace them. Never cover the face. Full-screen content plus the face circle
 is the default look, and it is not "covering the face": the speaker stays on screen, inset over
 the content. `layout auto` applies the rule; `capcutctl layout list` prints the geometry.
-
-Historical note: an older project (`reference A`) used a **different** `Split` mask config —
-`centerX 0.0435, centerY 0.4969`, with the screen on top and the face on the bottom — versus the
-locked preset's `centerX -0.0046, centerY 0.5415`. The locked values come from a scene he
-positioned by hand and are authoritative; the older ones are recorded only so nobody assumes the
-split can go only one way. Neither was verified by rendering.
 
 ## Browsing, proof, and zoom sound
 
@@ -226,11 +244,10 @@ test `shows_cursor`: it is false on every polished take. A take without the fiel
 
 ```bash
 capcutctl find "agent running" --media /absolute/take/screen.mp4 --shows --strip
-capcutctl find "agent running" --media /absolute/take/screen.mp4 --shows --refresh
 ```
 
-`find --shows --refresh` builds a missing or stale index using Vision OCR. Caches are bound
-to the canonical source and its fingerprint, with duration and sampled coverage.
+The first `find --shows` on a recording reads its text (Vision OCR) and keeps it; `--refresh` reads it
+again. Caches are bound to the canonical source and its fingerprint, with duration and sampled coverage.
 An unverified basename-only `screen.ocr.json` is not evidence for another take.
 Check the reported coverage; a 132-second dump cannot stand in for a 796-second
 recording. `--says` requires a verified transcript from `cut`; it does not accept
@@ -247,7 +264,7 @@ Loose keywords are worse than useless because they look like they worked.
 | `agents.md` | fine, but only 4s long | pair with `workspace instructions` |
 
 Reject misleading matches during frame review (e.g. a failed-generation notice or
-a prompt describing a result). `find` does not have a `--forbid` option.
+a prompt describing a result).
 
 **Verify span length against the beat's need.** A 4-second match cannot fill an 8-second beat —
 either shorten the shot, split the beat across two shots, or pick a different moment.
@@ -269,17 +286,17 @@ crop on the frame.
 **What actually works:** render the candidate crops and look at a contact sheet.
 
 ```bash
-ffmpeg -ss "$T" -i screen.mp4 -frames:v 1 -vf "crop=1080:960:0:$CROP_TOP" out.png
+ffmpeg -ss "$T" -i screen.mp4 -frames:v 1 -vf "crop=1080:640:0:$CROP_TOP" out.png
 ```
 
 Build a grid of candidates with a y-ruler drawn on, pick by eye, then re-render to confirm.
 Eleven ROIs were fixed this way in two passes. This is fast and it is correct.
 
 > **This ffmpeg pass produces a PNG you look at — never media you import.** `CROP_TOP` is
-> the top of this 1080×960 source crop. `layout broll --row` takes the **centre** of the
-> visible source window: for this example use `--row "$((CROP_TOP + 480))"` on the
+> the top of this 1080×640 source crop: a split shows 640 px of the picture. `layout broll --row` takes
+> the **centre** of the visible source window: for this example use `--row "$((CROP_TOP + 320))"` on the
 > **full-frame** recording. For other source widths/scales, use the inspected centre row
-> and check the command's reported `window`; 480 is specific to this unscaled example.
+> and check the command's reported `window`; 320 is specific to this unscaled example.
 > Import a cropped .mp4 instead and the rows outside the crop cease to exist, so the ROI can never be revised in CapCut — the
 > exact complaint that came back from the AI Video Editor video. `add` now refuses such media
 > (`PREFRAMED_MEDIA`); see the hub's non-negotiables.
@@ -293,8 +310,7 @@ bounds; inspect before and after layout changes.
 Log **that** a key was pressed and **when**, never **which**. Content would capture passwords.
 Inspect recordings for personal content (notification shades, DMs) and exclude or flag it
 before placement. Whole-screen capture can include notifications even with a privacy-aware
-trace logger. The historical recorder notes describe trace restrictions, not a guarantee
-that arbitrary video pixels are private.
+trace logger.
 
 ## Telemetry cursor halo — opt-in
 

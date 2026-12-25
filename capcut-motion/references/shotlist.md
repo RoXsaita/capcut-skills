@@ -54,11 +54,12 @@ For a 30–60s short:
 
 | Situation | Slot | Then |
 |---|---|---|
-| The face keeps talking and the graphic proves the words | top half, 1080×960 | `layout auto` treats it as B-roll covering the moment → split-screen |
+| The face keeps talking and the graphic proves the words | the top slot, 1080×960 | `layout broll --row 480`, then `layout auto` → the split. It shows 640 px of the graphic, rows 160–800 |
 | The graphic *is* the moment (Big Word, a Number that lands) | full frame, 1080×1920, alpha | over the face; keep it off the head (`rulebook.md` safe area) |
-| The point is in a recording | the recording, top half | draw only the callout; camera move is native `keyframe --focus` |
+| The point is in a recording | the recording, in the top slot | draw only the callout; camera move is native `keyframe --focus` |
 
-Full frame is the exception. If in doubt, top half.
+Full frame is the exception. If in doubt, the top slot. In the top slot, words go in rows 450–740 of the
+graphic: the app's bar covers what is above, and the captions stand below.
 
 ## 5. The accent
 
@@ -90,9 +91,10 @@ For each row:
 ```bash
 kit/scripts/stills.sh src/index.ts SHOT qa/SHOT 6 20 45 70         # look first
 kit/scripts/render-alpha.sh src/index.ts SHOT /durable/path/SHOT.mov [--opaque]
-# top-half graphic: under the face; `layout auto` opens the split onto it
+# top-slot graphic: under the face; `layout broll` puts rows 160-800 above the seam, `layout auto` opens the split
 capcutctl add --project NAME --media /durable/path/SHOT.mov --at T --dur D \
   --track broll --volume 0 --generated --desc SHOT
+capcutctl layout broll --project NAME --at T --track broll --row 480
 # full-frame alpha graphic: over the face, below the mograph and caption lanes
 capcutctl add --project NAME --media /durable/path/SHOT.mov --at T --dur D \
   --track gfx --layer top --volume 0 --generated --desc SHOT
@@ -101,8 +103,8 @@ capcutctl add --project NAME --media /durable/path/SHOT.mov --at T --dur D \
 Then the composite, at the word and at the shot's peak:
 
 ```bash
+capcutctl layout auto --project NAME            # top-slot graphics only: the face shares the frame
 capcutctl qa --project NAME --times T,T+1
-capcutctl layout auto --project NAME            # top-half graphics only: the face shares the frame
 ```
 
 Skip `layout auto` for a full-frame alpha graphic on `--layer top`; it already sits over the face.

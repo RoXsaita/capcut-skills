@@ -19,7 +19,6 @@ merged over the CLI's shipped, brand-neutral `presets/profile.json`. Neither rep
 it. So the skills can be updated freely, and every creator's videos stay in their own brand.
 `capcutctl build` applies the profile and `capcutctl gate` enforces it. Agents check
 `capcutctl profile where` before the first write; see `capcut-editing/SKILL.md`.
-`docs/` holds history that is not on an agent's path (the private recorder, retired scripts).
 
 ## Which `capcutctl` these skills describe
 
@@ -41,12 +40,7 @@ python3 scripts/validate.py        # exit 1 on any finding
 python3 scripts/test_validate.py   # the checker's own regression cases
 ```
 
-When the CLI's surface changes, refresh both files together:
-
-```bash
-capcutctl contract > .capcut/cli-contract.json
-# then update contractSyncedFrom in .capcut/cli-compatibility.json, and re-run validate.py
-```
+When the CLI's surface changes: `scripts/sync-cli.sh PATH_TO_CLI`.
 
 ## Contributing
 
