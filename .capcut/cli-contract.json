@@ -335,8 +335,8 @@
       "example": "capcutctl export --project NAME --out final.mp4 --review-copy",
       "options": [
         "--as-is",
+        "--gemini",
         "--grid",
-        "--idle",
         "--no-gate",
         "--no-review",
         "--no-rulebook",
@@ -1275,7 +1275,7 @@
     },
     "verify-shots": {
       "group": "broll",
-      "summary": "Blind before/action/after check of placed shots; CONTRADICTED blocks.",
+      "summary": "Blind before/action/after check of placed shots, by the words on the screen; exit 1 on CONTRADICTED.",
       "example": "capcutctl verify-shots --project NAME --shots shots.json",
       "options": [
         "--json",

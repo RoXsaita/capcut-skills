@@ -12,12 +12,12 @@ An error goes to stderr and starts with its code (`CAPCUT_RUNNING: …`); the me
 | Exit | Meaning |
 |---|---|
 | 0 | Done. |
-| 1 | Done, but a check says no (`gate`, `build`, `export`, `doctor`, `preflight`, `review-video`): read its rows. Also any unexpected error. |
+| 1 | Done, but a check says no (`gate`, `build`, `export`, `doctor`, `preflight`, `review-video`): read its rows. Also a refusal or an unexpected error: then the reason is on stderr. |
 | 2 | Refused. The message says what to change. |
-| 3 | Not now: CapCut is open, or a preview would take too long. |
+| 3 | Not now: CapCut is open, or a preview would take too long. `export`: another export, a build of this project, a locked Mac, a screen recording, a CapCut somebody works in, or something over CapCut. The same call works later. |
 | 4 | Another command writes to this project (`LOCKED`): wait for it. |
 | 5 | `stage commit`: the live project changed after the stage started. |
-| 6 | `export`: a check refused the film itself (`EXPORT_BLOCKED`). Fix the edit; a second export gives the same answer. |
+| 6 | `export`: a second export gives the same answer. A check refused the film itself (`EXPORT_BLOCKED`): fix the edit. CapCut shows a window that only a person can answer (`EXPORT_NOT_OFFERED`, `EXPORT_WINDOW_IN_WAY`): open the project in CapCut. |
 
 ## Start and inspect
 
@@ -57,7 +57,7 @@ An error goes to stderr and starts with its code (`CAPCUT_RUNNING: …`); the me
 | `shift` **T** | Move a clip in time. | `capcutctl shift --project NAME --at 5 --track broll --by 0.2 --dry-run` |
 | `split` **T** | Cut one clip in two at a timeline second; the left half keeps the id, the output names both. | `capcutctl split --project NAME --segments ID --at 5.2 --dry-run` |
 | `trim` **T** | Change a clip's source window (source seconds); the talking head stays 1x unless --retime. | `capcutctl trim --project NAME --at 5 --track broll --src 90-94 --dry-run` |
-| `verify-shots` | Blind before/action/after check of placed shots; CONTRADICTED blocks. | `capcutctl verify-shots --project NAME --shots shots.json` |
+| `verify-shots` | Blind before/action/after check of placed shots, by the words on the screen; exit 1 on CONTRADICTED. | `capcutctl verify-shots --project NAME --shots shots.json` |
 | `volume` **T** | Set a clip's volume. | `capcutctl volume --project NAME --at 5 --track broll --level 0 --dry-run` |
 
 ## Layouts and picture
@@ -180,7 +180,7 @@ Every option each command accepts, from `capcutctl contract`.
 - `endcard`: `--at` `--dry-run` `--hold` `--no-sfx` `--project` `--scale` `--text`
 - `ending`: `--dry-run` `--frame` `--no-sfx` `--out` `--profile` `--project`
 - `evals`: `--cases` `--json` `--record`
-- `export`: `--as-is` `--grid` `--idle` `--no-gate` `--no-review` `--no-rulebook` `--out` `--overwrite` `--pause` `--profile` `--project` `--review-copy` `--review-model` `--rulebook` `--script` `--style` `--times` `--wait` `--xray`
+- `export`: `--as-is` `--gemini` `--grid` `--no-gate` `--no-review` `--no-rulebook` `--out` `--overwrite` `--pause` `--profile` `--project` `--review-copy` `--review-model` `--rulebook` `--script` `--style` `--times` `--wait` `--xray`
 - `export-grid`: `--media` `--out` `--times`
 - `fade`: `--at` `--dry-run` `--in` `--out` `--plan` `--project` `--segments` `--track`
 - `find`: `--boxes` `--context` `--focus` `--kind` `--media` `--min-score` `--moments` `--refresh` `--region` `--says` `--settle` `--shows` `--strip`
