@@ -117,14 +117,13 @@ The user said not to ask: go on, and put the lines you kept, dropped and moved i
 script lines (no `at` seconds, no `shots`), render graphics with `mograph preview` on the real
 text, draft the scenes and the music brief, and put open questions in `notes`. Never build into a
 placeholder face: `say` without a transcript refuses (`ANCHOR_NO_WORDS`), and `at` is never
-re-anchored. Once the take lands, run the normal loop: cut, sign-off, match/verify-shots,
+re-anchored. Once the take lands, run the normal loop: cut, sign-off, match,
 `build --edit`. On `ANCHOR_ORPHANED`, reword the `say` to what Whisper heard.
 
 ## 2. The shot list
 
 ```bash
 capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json   # sentence → moment
-capcutctl verify-shots --project NAME --shots shots.json               # exit 1 on CONTRADICTED: change that shot
 ```
 
 `shots.json` has one entry per sentence. `match` sets `"decision"` to `place`, `flag` (not sure) or

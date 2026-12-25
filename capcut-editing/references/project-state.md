@@ -57,8 +57,8 @@ numbers from a live project.
 ## Known open, project-wide
 
 - **`capcutctl match` is a first pass, not proof** — it scores sentences against change-moments
-  and leaves weak/ambiguous beats on the face. Inspect frames and `verify-shots` before treating
-  a placement as true. See [broll.md](broll.md).
+  and leaves weak/ambiguous beats on the face. Look at the frames before you take a placement for
+  true. See [broll.md](broll.md).
 - **Rendered graphics are `importVerified: false`** until the Mac checklist in the CLI's
   `docs/mograph.md` passes on the CapCut build in use; `gate` reports it as a NOTE.
 

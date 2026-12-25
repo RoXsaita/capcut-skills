@@ -12,7 +12,7 @@ Full face is the last resort.
 
 ```bash
 capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned (rl2 takes)
-capcutctl verify-shots --project NAME --shots shots.json                # blind before/action/after; exit 1 on CONTRADICTED
+capcutctl verify-shots --project NAME --shots shots.json                # a hint: the words on screen around each start
 capcutctl find "Publish" --media SCREEN.mp4 --shows --strip             # when is it on screen (with frames)
 capcutctl find --media SCREEN.mp4 --moments                             # rl2 takes: when did anything change
 capcutctl punch --project NAME --on Publish --segment ID --dry-run      # eased push onto a named element
@@ -57,8 +57,9 @@ exists. A weak match (`flag` / `none`) means another moment, a still or a graphi
 is the last resort. Then
 keep the exact narration phrase, source file/range, timeline range and inspected evidence
 together. `match --apply` places, frames, paces and ramps the shots. It adds no zoom: `punchOn` in the list
-names what the sentence is about, for your own `capcutctl punch --on`. `verify-shots` is the blind
-before/action/after check; it exits 1 on CONTRADICTED: change that shot before you build.
+names what the sentence is about, for your own `capcutctl punch --on`. Look at the frames of each
+shot. `verify-shots` is a hint for that, not a judge: it only reads the words on screen in the half
+second around the start of a shot, and it has called good shots CONTRADICTED.
 
 - **Verify the verb.** For a click or change, inspect before/action/after frames or a short
   source playback. A labelled button alone proves neither a click nor a successful result.
