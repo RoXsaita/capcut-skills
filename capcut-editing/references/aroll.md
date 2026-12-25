@@ -33,7 +33,10 @@ editorial flags:
 **`FIRST_WORD_CLIPPED` blocks, and `--force` never overrides it.** Listen to the seam first. If
 Whisper stretched the word's start back over silence (the audio is fine), correct that word's
 `start` in `FACE.aroll.json` and run the same cut again. If the word really is clipped, recover it
-with `--recover-beat`. Each finding prints the edge that `cut` accepts: use that number.
+with `--recover-beat`.
+
+**The number of a finding is a time in the recording** (`move b3 IN to 12.345`). `--trim-beat` wants the
+distance from the edge in the table, inward: `3:in=0.21` starts beat 3 later, `3:out=-0.21` ends it earlier.
 
 **`SEAM_REPEAT`** (the same words either side of a seam; it can false-positive on common bigrams)
 and **IN `LOUD_BOUNDARY`** (the IN lands inside sound; there is no auto-repair, and `--trim-beat`
@@ -98,8 +101,7 @@ After approval, or for a specific observed defect, use the smallest targeted dia
 - composed visual work after A-roll approval, where `doctor` cannot validate pixels
 
 `--force` is not an editorial shortcut. Use it only after inspecting the named finding and
-recording why it is safe, such as two adjacent selected beats whose source ranges are exactly
-contiguous. Flag any bad seam by timecode; each one is useful calibration evidence.
+recording why it is safe. Flag any bad seam by timecode; each one is useful calibration evidence.
 
 This produced a cut the user reviewed and called perfect, with "literally no mistakes".
 
@@ -145,8 +147,7 @@ This produced a cut the user reviewed and called perfect, with "literally no mis
 Before A-roll approval, the `doctor` check is the default structural QA. Do not generate a full
 motion proxy, all-cuts contact sheet, top-level `capcutctl review` bundle, or render
 re-transcription unless the user explicitly requests a portable artifact or lint or the user
-reports a named defect that needs one. `--force` by itself does not justify a render; exact 1×
-source-contiguous findings are resolved by inspecting the joined source ranges.
+reports a named defect that needs one. `--force` by itself does not justify a render.
 
 When a specific defect exists, use the smallest check that answers it:
 

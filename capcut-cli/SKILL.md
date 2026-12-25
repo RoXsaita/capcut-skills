@@ -53,7 +53,7 @@ it by itself: no loop, no `sleep`. Two ways through an open CapCut:
 
 - **Close it yourself.** Run `capcutctl close`; never ask the creator to quit, and never close
   during an export the creator started. `CLOSE_CANCELLED` means a dialog blocked the quit: say so
-  in one line, wait with `capcutctl status --wait-for-close --timeout N`, and keep doing
+  in one line, wait with `capcutctl status --wait-for-close --timeout 60000` (milliseconds), and keep doing
   read-only and `--dry-run` work meanwhile. `CLOSE_TIMEOUT` / `CLOSE_REFUSED`: retry once, then
   report. `EXPORT_BUSY` means another session is exporting from that CapCut: wait, never force. A
   CapCut that an interrupted export left open is ended for you; one the creator opened is only asked.
@@ -98,7 +98,8 @@ not the first resort.
   flag `DUPLICATE_FLAG`, a non-number `BAD_NUMBER` (`0,5`: write `0.5`). `--plan` never writes:
   on every command that takes it, it is a dry run.
 - `UNKNOWN_COMMAND` / `UNKNOWN_OPTION` are a short refusal naming the nearest match ("Did you
-  mean"). `capcutctl <cmd> --help` is the same as `capcutctl help <cmd>`. `notes` accepts `--decision`
+  mean"). `capcutctl <cmd> --help` is the same as `capcutctl help <cmd>` (`cut`, `qa`, `find` and `xray` print
+  their own text for `--help`). `notes` accepts `--decision`
   for `--decide`, and `--outstanding` or `--add` for `--todo`. `preflight` ignores `--project`.
 
 ## Shell
@@ -216,11 +217,11 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   (localized) name. CapCut's Background → Blur canvas is repaired in place. The result's
   `unblurred` gains `canvases` and `overBlack`, and `track` may be `null`.
 - **`build`** — the post-sign-off pipeline; see capcut-editing. Graphics anchor to source words. It
-  names every bad cue and every badly placed graphic in one refusal, and prints one line per stage, then
+  names all bad cues in one refusal, then all badly placed graphics in one, and prints one line per stage, then
   the gate (`--json`: the whole record). `--dry-run` prints the plan with its times, and no gate. After
   a failed build `export` refuses the older version (`EXPORT_BUILD_FAILED`); `--as-is` exports it on purpose.
 - **`gate`** — reads the draft, not pixels or sound; FAIL exits 1. It prints the verdict, then only the
-  rows that are not fine, each with a command that runs as it stands. `--json` has every row. It finds
+  rows that are not fine, many with the command that fixes them. `--json` has every row. It finds
   the face by its name: call face clips `face …`, a screen recording `screen: …`, the end card `ender: …`.
 - **`mograph`** — deterministic HTML/JS graphics, tight-bbox ProRes 4444 or a PNG with native eased
   keys; `importVerified: false` until the CLI's `docs/mograph.md` checklist passes on this CapCut.
@@ -301,8 +302,8 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   `contentEnd` to fix a short preview.
 - **`export`** — CapCut's real renderer, behind the creator's other apps. **Only on an explicit
   request.** One call: it waits for its turn and for the screen by itself, so never wrap it in a
-  loop. Exit 1 = the gate fails, 2 = stopped (the message says what to do), 3 = not now (the same
-  call later), 6 = the same call gives the same answer: `EXPORT_BLOCKED` is a rulebook check that
+  loop. It also waits for any open CapCut: when the creator is not editing in it, `capcutctl close` first.
+  Exit 1 = the gate fails, 2 = stopped (the message says what to do), 3 = not now (the same call later), 6 = the same call gives the same answer: `EXPORT_BLOCKED` is a rulebook check that
   refused the film, so fix the edit.
   Its gate uses the profile/style `build` recorded; `--profile` / `--style` override it.
   `EXPORT_TAIL_PAST_CONTENT` refuses a draft that runs past the edit's end,

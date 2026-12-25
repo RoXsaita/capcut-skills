@@ -39,11 +39,12 @@ example a closer look at one part of a landscape recording:
 ```json
 { "id": "s4", "sentence": "the price is here", "decision": "place",
   "ops": [
-    { "op": "clip.add", "id": "price", "media": "SCREEN.mp4", "at": 3.1, "duration": 3.6, "src": 40,
+    { "op": "clip.add", "id": "price", "media": "SCREEN.mp4", "localize": true, "at": 3.1, "duration": 3.6, "src": 40,
       "track": "screen-wide", "volume": 0, "desc": "screen: price" },
     { "op": "layout.broll", "selector": { "id": "price" }, "row": 300, "scale": 1.6 } ] }
 ```
 
+`"localize": true` copies the recording into the project: CapCut may not open a file that lies outside it.
 Paths are relative to the file. The tool measures the recording. A list needs `[ ]` around its entries.
 Landscape shots stand on the lane `screen-wide`: a framed card wants the lane `screen` for itself.
 
@@ -186,12 +187,6 @@ card) — it does not replace them. Never cover the face. Full-screen content pl
 is the default look, and it is not "covering the face": the speaker stays on screen, inset over
 the content. `layout auto` applies the rule; `capcutctl layout list` prints the geometry.
 
-Historical note: an older project (`reference A`) used a **different** `Split` mask config —
-`centerX 0.0435, centerY 0.4969`, with the screen on top and the face on the bottom — versus the
-locked preset's `centerX -0.0046, centerY 0.5415`. The locked values come from a scene he
-positioned by hand and are authoritative; the older ones are recorded only so nobody assumes the
-split can go only one way. Neither was verified by rendering.
-
 ## Browsing, proof, and zoom sound
 
 When narration says Claude opens sites, searches and clicks, establish the wider browser
@@ -315,8 +310,7 @@ bounds; inspect before and after layout changes.
 Log **that** a key was pressed and **when**, never **which**. Content would capture passwords.
 Inspect recordings for personal content (notification shades, DMs) and exclude or flag it
 before placement. Whole-screen capture can include notifications even with a privacy-aware
-trace logger. The historical recorder notes describe trace restrictions, not a guarantee
-that arbitrary video pixels are private.
+trace logger.
 
 ## Telemetry cursor halo — opt-in
 

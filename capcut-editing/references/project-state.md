@@ -44,7 +44,7 @@ numbers from a live project.
   fails `clear-background` on any blurred face copy; `layout background` deletes it and lands the
   plate. Never add CapCut's Blur effect or Background → Blur by hand.
 - **One caption style.** English words match the Arabic ones exactly: Changa ExtraBold, size 28,
-  white, black stroke (2026-10-11: "I want the English captions to match the Arabic ones").
+  white, black stroke.
   `captions` writes it; `gate` fails `caption-style` on any word that differs; `captions
   --restyle` fixes an existing track without touching text or timing.
 - **Alpha overlays are premultiplied.** CapCut reads ProRes alpha premultiplied; a straight file

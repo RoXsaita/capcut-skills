@@ -14,9 +14,8 @@ capcutctl preview --project NAME --from 9 --to 15 --out preview.mp4
 you pass `--guide Y` (`--guide 960` is the half line, burned in red). It ends with a
 `frames: N in DIR (…)` line naming the files; `--sheet` wraps at min(n, 6) columns. Run `preview` at the default `--fps 6`,
 under the heavy lock when the environment sets one (`lockf -k "$CAPCUTCTL_HEAVY_LOCK" capcutctl preview …`).
-`PREVIEW_TOO_SLOW` (exit 3) means it would overrun `--max-minutes`: shorten `--from`/`--to`, look at
-the slow files that it names, or, when export is authorized, watch a non-final native render
-(`export --no-gate`) instead.
+`PREVIEW_TOO_SLOW` (exit 3) means it would overrun `--max-minutes`: shorten `--from`/`--to`, or, when
+export is authorized, watch a non-final native render (`export --no-gate`) instead.
 
 Use timestamped frames for source/action evidence, crops, caption space and camera
 rest/peak/return. Use a bounded proxy when the question requires playback, such as a

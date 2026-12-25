@@ -37,7 +37,7 @@ exactly the gap this file exists to close.
 | Text | essentially none (one element) |
 
 The author cuts hard and lets **sound + speed** carry the edit. Breath where a result or a line must be read; punch where the cut is the point. A move that adds neither clarity, emotion, nor momentum stays off the timeline. Adding a *video effect* or a colour grade
-is a style change — confirm first. Adding a **transition + its paired sound** is not; that is his
+is a style change — confirm first. Adding a **transition + its paired sound** is not; that is the
 normal seam, and omitting it is what makes CLI output read as mechanical.
 ## The seam formula — the single most copyable thing in this file
 
@@ -194,7 +194,7 @@ Compression = source seconds consumed per screen second on the B-roll track.
 
 Speeds actually used: **20–100×** for an agent working (reference A: 260s→2.6s, 463s→4.6s),
 **2–4×** for navigating and typing (reference B: 2.0 / 2.2 / 3.1 / 4.0), **1.0×** for the thing
-he is naming right now, **0.4–0.7×** for the payoff. Reference A ends on 0.4×.
+that the voice names right now, **0.4–0.7×** for the payoff. Reference A ends on 0.4×.
 
 ## Motion — measured examples
 
@@ -233,8 +233,8 @@ verdicts still stand.
 
 ### Moves are eased
 
-A linear scale punch reads mechanical; an eased one reads like a camera. `zoom`, `punch`, `keyframe` and
-`camera` write CapCut's own eased keys by default (`--no-ease` turns it off).
+A linear scale punch reads mechanical; an eased one reads like a camera. `zoom`, `punch` and `keyframe`
+write CapCut's own eased keys by default (`--no-ease` turns it off).
 
 ### Motion should follow a visible subject
 

@@ -154,8 +154,8 @@ ideas count toward the last-3 rule too.
   never a title or a large fill.
 - **One family**, the profile's, plus its mono. Every move is on a named curve
   ([easings.md](references/easings.md)). Opacity resolves before movement.
-- **Motion graphics match the footage.** A graphic beside a recording copies that recording's tones, type and layout; this overrides a light-plate default.
-- **Recreate prompts.** When the creator says they asked an agent something, use the `claude-prompt` scene: typed in a phone-friendly line length, with `sfx --sound typing|enter`, opening on the real recording where possible.
+- **Motion graphics match the footage.** A graphic beside a recording copies that recording's tones, type and layout.
+- **Recreate prompts.** When the creator says they asked Claude something, use the `claude-prompt` scene: typed in a phone-friendly line length, with `sfx --sound typing|enter`, opening on the real recording where possible.
 - **Every graphic serves a spoken beat.** It starts on its word and is gone when the idea is.
 - **Real material over illustration, illustration over stock.** Captured UI is shown, not
   redrawn.
