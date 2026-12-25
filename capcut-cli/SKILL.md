@@ -30,7 +30,7 @@ capcutctl profile       # the effective style profile every default comes from
 |---|---|
 | **Required** | Node 20+, ffmpeg/ffprobe, Python 3.11+ runtime (`MISSING_DEPENDENCY` names the fix). |
 | **Bundled** | Layout artwork (indigo card, white ring), the blank draft, the mograph fonts and templates. |
-| **Per machine, degrades** | CapCut's SFX/transition cache. A missing sound is skipped and listed as `unavailableSfx`, never a dead reference. Say so in the hand-off. |
+| **Per machine, degrades** | CapCut's SFX/transition cache. Where the click, pop or impact of a graphic, a logo or `sfx` is missing, a neutral one of the CLI plays (`standIn`). Any other missing sound or transition is left out and listed as `unavailableSfx`, never a dead reference. Say so in the hand-off. |
 | **Optional** | Playwright + Chromium for `mograph`/`build` graphics; Whisper/MLX for `cut`, and in the CLI's own Python for `captions`; Vision helpers for `find`/`reframe`. |
 
 Every run that ends badly writes one line to `~/.capcutctl/log.jsonl` (the command, the error code, a
@@ -121,8 +121,8 @@ decision the editor can no longer take back:
 
 | Code | Trigger | Fix |
 |---|---|---|
-| `PREFRAMED_MEDIA` | Exactly half the canvas (1080×960 on 1080×1920): a crop, not a recording | Import the full frame; `layout screen` (portrait window) / `layout broll --row --scale` (landscape) |
-| `EPHEMERAL_MEDIA` | Source under `/tmp`, `$TMPDIR` or a scratchpad | Move it somewhere durable first |
+| `PREFRAMED_MEDIA` | Exactly the top third or a half of the canvas (1080×640, 1080×960): a crop, not a recording | Import the full frame; `layout screen` (portrait window) / `layout broll --row --scale` (landscape) |
+| `EPHEMERAL_MEDIA` | Source under `/tmp`, `$TMPDIR` or a scratchpad, for a project that is not in such a folder itself | Move it somewhere durable first |
 | `DERIVED_SOURCE_MISSING` | `--derived-from` names a missing or temporary original | Point at the surviving recording |
 
 `--generated` is the honest escape for media with no editable original (this is how `mograph`
@@ -199,8 +199,8 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   | Code (exit 2) | Meaning | Fix |
   |---|---|---|
   | `SCREEN_NEEDS_PORTRAIT_WINDOW` | `layout screen` takes portrait window captures only (width/height ≤ 1) | `layout broll --at --track --row --scale` |
-  | `BROLL_NEEDS_SCREEN_LAYOUT` | No `--scale`, and the capture at fill width is shorter than the upper half | Landscape: `--scale` ≥ `details.minScale`. Portrait window: `layout screen` |
-  | `BROLL_TOO_SMALL` / `BROLL_TOO_SHORT` | An explicit `--scale` leaves a blank band (narrower than the canvas / shorter than the half) | Raise `--scale` to `details.minScale` (the overall minimum) |
+  | `BROLL_NEEDS_SCREEN_LAYOUT` | No `--scale`, and the capture at fill width does not fill the top third (640 px) | Landscape: `--scale` ≥ `details.minScale`. Portrait window: `layout screen` |
+  | `BROLL_TOO_SMALL` / `BROLL_TOO_SHORT` | An explicit `--scale` leaves a blank band (narrower than the canvas / shorter than the top third) | Raise `--scale` to `details.minScale` (the overall minimum) |
 
   A scale within 1% of the minimum snaps up and the `framed[]` row reports `snapped`;
   crop/frame/framing params no longer bypass the guard. **`BROLL_TOO_SHORT` means two things:**
@@ -217,8 +217,8 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   `unblurred` gains `canvases` and `overBlack`, and `track` may be `null`.
 - **`build`** — the post-sign-off pipeline; see capcut-editing. Graphics anchor to source words. It
   names every bad cue and every badly placed graphic in one refusal, and prints one line per stage, then
-  the gate (`--json`: the whole record). After a failed build `export` refuses the older version
-  (`EXPORT_BUILD_FAILED`); `--as-is` exports it on purpose.
+  the gate (`--json`: the whole record). `--dry-run` prints the plan with its times, and no gate. After
+  a failed build `export` refuses the older version (`EXPORT_BUILD_FAILED`); `--as-is` exports it on purpose.
 - **`gate`** — reads the draft, not pixels or sound; FAIL exits 1. It prints the verdict, then only the
   rows that are not fine, each with a command that runs as it stands. `--json` has every row. It finds
   the face by its name: call face clips `face …`, a screen recording `screen: …`, the end card `ender: …`.
@@ -251,23 +251,25 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   `remove` (`segment.remove`) prune the removed segment's main material once nothing uses it.
 - **`new --from SOURCE`** — refuses a source with an active stage (`STAGE_ACTIVE`, exit 2) and
   makes a self-contained copy, every baked path rewritten to it. Without `--from`, `new` copies a draft
-  called "Preset 3" when there is one, and else starts from an empty timeline and says so. From `.capcutctl` it carries only
-  `media-map.json`, `meta-ledger.json`, `rl2/`, `.video-index/` and `alpha-cache.json`: no
-  history, `build.json`, reviews or verify state. Without `--scenes` it inherits `created.json`
+  called "Preset 3" when there is one (the author's own end card), and else starts from an empty
+  timeline and says so. From `.capcutctl` it carries only `media-map.json`, `meta-ledger.json`, `rl2/`,
+  `.video-index/` and `alpha-cache.json`: no history, `build.json`, reviews or verify state. Without `--scenes` it inherits `created.json`
   (`contentEnd`, `contentTrack`, `preserved`) with `template` set to the source's name.
   `localize`, `stage`, `variant` and `new` copy files of 1 MB or more as APFS clones on macOS.
 - **`add`** — works on a fresh `new --blank`; refuses audio (`ADD_AUDIO`). `--layer top|under-face` places a new track;
-  `TRACK_PLACEMENT` refuses a reused track on the other side. When the hint says `underPrincipal`,
-  run `capcutctl layout auto`.
+  `TRACK_PLACEMENT` refuses a reused track on the other side. The clip is not framed yet: run the command
+  in `layout` of the result (a `layout broll` line), with the row of the action. When the hint says
+  `underPrincipal`, run `capcutctl layout auto` after it.
 - **`replace-media`** — `--all` relinks every clip sharing the material; `--derived-offset` shifts
   the source window (`SOURCE_BEFORE_START`).
 - **`punch`** — `--word` is a timing source like `--at` (`PUNCH_TIMING_CONFLICT`,
-  `PUNCH_NO_TRANSCRIPT`, `PUNCH_NO_TIME`). On a split-screen half it keeps its focus inside the
-  visible band.
+  `PUNCH_NO_TRANSCRIPT`, `PUNCH_NO_TIME`). In a split it keeps its focus inside the visible band.
 - **`keyframe`** — `--clear` removes the camera keys (scale, position and `KFTypeRotation`) and
   lists every property it cleared in `cleared`. `--focus` on a split mask: an overshoot of a pixel
   or two past the split row is clamped and reported in `note`; a real crossing refuses with
-  `FOCUS_MASKED`, whose details name the split `row` and the visible band (`visibleSource`).
+  `FOCUS_MASKED`, whose details name the split `row` and the visible band (`visibleSource`). `--focus`
+  and `punch` keep the picture over the whole frame: a focus at the edge lands beside the asked place, and
+  `note` says how far. `--hold 0` pushes in and stays.
 - **`grade`** — start with `capcutctl grade --project NAME --measure`; it preserves source colour
   by default; corrections are explicit (`--set`) and approximate; compare in CapCut. A row whose
   samples disagree carries `spread` {mid, warmth} and a `warning` (mid > 25 or warmth > 12):
@@ -285,9 +287,10 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   keeping audio and metadata, and prints `note: not checked: …` on stderr for any it cannot read.
   `capcutctl alpha FILE --force` on a file already premultiplied exits 2 with
   `ALREADY_PREMULTIPLIED`: it never re-encodes (a second pass darkens soft edges).
-- **`captions`** — `captions --replace` redoes them, `--reposition [--clamp]` re-places words after
-  a layout change; `PYTHON_MISSING_DEPENDENCY` names the install. The report has the whole text to read
-  and a file, `.capcutctl/captions.json`. A wrong word: correct it in that file, then
+- **`captions`** — the text goes to a small language model for typing errors, unless
+  `CAPCUTCTL_CAPTION_TEXT_CHAIN=off`. `qa --captions` draws the words on the frames. `captions --replace`
+  redoes them, `--reposition [--clamp]` re-places words after a layout change;
+  `PYTHON_MISSING_DEPENDENCY` names the install. The report has the whole text to read and a file, `.capcutctl/captions.json`. A wrong word: correct it in that file, then
   `captions --replace --cues FILE`; never listen again for one word. `warnings` is on top;
   `bundle` has `dropped_segments`, `onset_snapped` and `text_polish` (`rejected`, `rejections`).
   A wordless ASR segment outside the worded narration (e.g. trailing) is dropped with a warning; a
