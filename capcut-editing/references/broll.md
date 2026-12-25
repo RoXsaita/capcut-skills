@@ -11,7 +11,7 @@ Full face is the last resort.
 ## The loop
 
 ```bash
-capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned
+capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json     # sentence → moment, globally aligned (rl2 takes)
 capcutctl verify-shots --project NAME --shots shots.json                # blind before/action/after; exit 1 on CONTRADICTED
 capcutctl find "Publish" --media SCREEN.mp4 --shows --strip             # when is it on screen (with frames)
 capcutctl find --media SCREEN.mp4 --moments                             # rl2 takes: when did anything change
@@ -29,6 +29,22 @@ A shot that would run into the next one is cut back to its start (reason `clampe
 when too little would stay on screen, becomes a flag (reason `overlaps-next`). `match --apply`
 refuses overlapping screen shots on one track with `CLIP_OVERLAP`: shorten or drop one in
 `shots.json`, then apply again.
+
+### An entry of `shots.json`
+
+The short form is in the hub (SKILL.md §2): `decision`, `media`, `timeline`, `source`. `"row"` picks the
+source row that a landscape recording is framed on. An entry with its own `ops` says exactly what to do, for
+example a closer look at one part of a landscape recording:
+
+```json
+{ "id": "s4", "sentence": "the price is here", "decision": "place",
+  "ops": [
+    { "op": "clip.add", "media": "SCREEN.mp4", "at": 3.1, "duration": 3.6, "src": 40, "track": "screen",
+      "volume": 0, "desc": "screen: price" },
+    { "op": "layout.broll", "selector": { "desc": "screen: price" }, "row": 300, "scale": 1.6 } ] }
+```
+
+Paths are relative to the file. The tool measures the recording. A list needs `[ ]` around its entries.
 
 ## Build each shot from evidence
 
@@ -67,7 +83,7 @@ Scene detection alone misses what matters most: a `+` clicked, a dropdown openin
 flipping. Detect locally, label with a model:
 
 1. **Detect** every change without a model: `find --moments` on rl2 takes (the recorder's own
-   per-frame change signal), otherwise `find --shows --refresh` OCR on the whole recording.
+   per-frame change signal), otherwise `find "WORDS" --shows` OCR on the whole recording.
    A vision model is for *labelling* candidate moments, never for detecting them.
 2. **Label** only the stable states and the changed regions at the moment of change: what app
    and page, what was done, what the result was.
@@ -101,7 +117,7 @@ outcome this whole toolkit exists to avoid. `add` refuses it now (`PREFRAMED_MED
 
 | Tempting ffmpeg pass | What it costs the editor | The CapCut-native verb |
 |---|---|---|
-| `crop=` to the split-screen half | Cannot reframe, re-zoom, or change layout | `capcutctl layout broll --row PIXEL_ROW` |
+| `crop=` to the top third of a split | Cannot reframe, re-zoom, or change layout | `capcutctl layout broll --row PIXEL_ROW` |
 | `crop=` a landscape capture (1920×1050) | Same | `capcutctl layout broll --at SECONDS --track N --row R --scale S` |
 | `crop=` a portrait window capture | Same, and the window treatment is lost | `capcutctl layout screen --media FULL.mp4` |
 | `-ss`/`-t` to cut a subclip | Can only extend inside your window | `add --src S --dur S` on the whole file |
@@ -114,13 +130,14 @@ Rendered media is allowed for one thing only: `mograph` graphics, imported `--ge
 **Landscape or portrait decides the verb.** `layout screen` is the indigo card for portrait
 window captures only (width/height ≤ 1); it sizes the frame from the recording's dimensions
 (unchanged for 720×1050) and the new material carries `capcutctl_origin`. A landscape capture
-refuses there with `SCREEN_NEEDS_PORTRAIT_WINDOW`: frame it natively in the split with
-`layout broll --row R --scale S`. Without `--scale`, a landscape capture refuses with
-`BROLL_NEEDS_SCREEN_LAYOUT`, whose `details.minScale` is the scale that fills the half; pass
+refuses there with `SCREEN_NEEDS_PORTRAIT_WINDOW`: frame it natively in the split, in the top third
+(y 0–640), with `layout broll --row R --scale S`. `shots.json` does this by itself; after a plain
+`add`, run the line that `add` prints. Without `--scale`, a 16:9 capture refuses with
+`BROLL_NEEDS_SCREEN_LAYOUT`, whose `details.minScale` is the scale that fills the top third; pass
 that or larger.
 
 **`BROLL_TOO_SHORT` has two meanings.** From `layout broll` (exit 2), an explicit `--scale` is
-below the half-height minimum: raise it to `details.minScale` (scales within 1% snap up, and the
+too small for the top third: raise it to `details.minScale` (scales within 1% snap up, and the
 `framed[]` row reports `snapped`; `BROLL_TOO_SMALL` is the same refusal for width and also names
 the overall minimum). From the B-roll lint (`gate`, `finish`), the B-roll is under 0.8s on
 screen: lengthen or drop the shot. Crop/frame/framing params no longer switch the scale guard off.
@@ -227,11 +244,10 @@ test `shows_cursor`: it is false on every polished take. A take without the fiel
 
 ```bash
 capcutctl find "agent running" --media /absolute/take/screen.mp4 --shows --strip
-capcutctl find "agent running" --media /absolute/take/screen.mp4 --shows --refresh
 ```
 
-`find --shows --refresh` builds a missing or stale index using Vision OCR. Caches are bound
-to the canonical source and its fingerprint, with duration and sampled coverage.
+The first `find --shows` on a recording reads its text (Vision OCR) and keeps it; `--refresh` reads it
+again. Caches are bound to the canonical source and its fingerprint, with duration and sampled coverage.
 An unverified basename-only `screen.ocr.json` is not evidence for another take.
 Check the reported coverage; a 132-second dump cannot stand in for a 796-second
 recording. `--says` requires a verified transcript from `cut`; it does not accept
@@ -270,17 +286,17 @@ crop on the frame.
 **What actually works:** render the candidate crops and look at a contact sheet.
 
 ```bash
-ffmpeg -ss "$T" -i screen.mp4 -frames:v 1 -vf "crop=1080:960:0:$CROP_TOP" out.png
+ffmpeg -ss "$T" -i screen.mp4 -frames:v 1 -vf "crop=1080:640:0:$CROP_TOP" out.png
 ```
 
 Build a grid of candidates with a y-ruler drawn on, pick by eye, then re-render to confirm.
 Eleven ROIs were fixed this way in two passes. This is fast and it is correct.
 
 > **This ffmpeg pass produces a PNG you look at — never media you import.** `CROP_TOP` is
-> the top of this 1080×960 source crop. `layout broll --row` takes the **centre** of the
-> visible source window: for this example use `--row "$((CROP_TOP + 480))"` on the
+> the top of this 1080×640 source crop: a split shows 640 px of the picture. `layout broll --row` takes
+> the **centre** of the visible source window: for this example use `--row "$((CROP_TOP + 320))"` on the
 > **full-frame** recording. For other source widths/scales, use the inspected centre row
-> and check the command's reported `window`; 480 is specific to this unscaled example.
+> and check the command's reported `window`; 320 is specific to this unscaled example.
 > Import a cropped .mp4 instead and the rows outside the crop cease to exist, so the ROI can never be revised in CapCut — the
 > exact complaint that came back from the AI Video Editor video. `add` now refuses such media
 > (`PREFRAMED_MEDIA`); see the hub's non-negotiables.

@@ -7,7 +7,7 @@ to understand a number, not to override the profile.
 
 One deliberate change of direction: the hand edits were hard-cut, almost text-free and had no
 animation (see "What the hand edits did not do"). The goal is now a **highly animated,
-ready-to-post** short, so the profile adds keyword supers, counters, callouts, a CTA card and a
+ready-to-post** short, so the profile adds keyword supers, counters, callouts and a
 hook title — rendered with `mograph` — while keeping what measured well here: the seam formula,
 the sound lead, the speed ramps, overlays-only, no rotation, even-frame durations.
 
@@ -131,7 +131,7 @@ offset; do not quantize it away.
 
 ## Presets
 
-`Preset 3` is a **branded endcard**, 7.43s, with all content parked at the end of the timeline
+`Preset 3`, the author's own draft, is a **branded endcard**, 7.43s, with all content parked at the end of the timeline
 (68.83→76.27s of a 76.27s project). Assets: a full-frame 1080×1920 brand-colour frame PNG, a
 full-frame white circle-ring PNG, a 1080×1080 animated circle GIF, plus two clips.
 

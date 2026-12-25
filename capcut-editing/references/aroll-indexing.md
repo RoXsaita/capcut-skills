@@ -12,7 +12,7 @@ see [broll.md](broll.md#screen--ocr-b-roll) → "Screen — OCR (B-roll)".
 | Index | Question it answers | Built with | Cache |
 |---|---|---|---|
 | **Whisper** | what is said, and roughly when | `mlx_whisper`, `large-v3-turbo` | `<stem>.whisper-<slug>.<key>.json` |
-| **OCR** | what is on the screen, second by second | Vision via `find --shows --refresh` | `<name>.ocr-<source-cache-key>.json` |
+| **OCR** | what is on the screen, second by second | Vision via `find --shows` | `<name>.ocr-<source-cache-key>.json` |
 | **Energy** | where sound actually is, to 10 ms | `audio_index.py` (inside `capcutctl cut`) | `<stem>.energy10.<key>.json` |
 
 Whisper is **semantic** and its timings lie (contiguous fill). Energy is **acoustic** and

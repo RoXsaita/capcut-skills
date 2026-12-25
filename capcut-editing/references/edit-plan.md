@@ -26,15 +26,15 @@ Paths are relative to the plan file. Unknown top-level keys refuse, so a typo is
 | `profile` | yours | A per-video override (`harvest --profile` or `reference --profile-out` writes one). Merges over the shipped defaults and the creator's `~/.config/capcutctl/profile.json`. |
 | `style` | none | A style from the profile's `styles` (`capcutctl profile` lists them). Its `pace.graphicEvery` becomes the gate's drought target; an unknown name refuses with the list. |
 | `words` | the transcript `cut` cached for the face | Word-level Whisper JSON the anchors resolve against. After a derived-face swap (`replace-media --derived-from ORIGINAL`) build finds the original's transcript and energy index by provenance, with the offset applied; set this to the ORIGINAL face's `.whisper` JSON only if build reports `ANCHOR_NO_WORDS` or `DUCK_NO_SPEECH_INDEX`. |
-| `shots` | none | A reviewed `match` shot list. Applied **once**; later changes go through `match`/`replace-media`, or restore a snapshot by label (`restore --snapshot pre-build`) and run a plain `build`, which rebuilds when its outputs are missing. |
-| `layout` | `"auto"` | `layout auto` turns a circle face over non-layout B-roll into a split, and leaves a `layout:screen-recording` card alone. `false` keeps hand-set looks: use it to keep full-screen content under the face circle, which auto would turn into a split. A shot's own `ops` in `shots.json` replaces `match`'s default `layout.screen` (accepted: `clip.add`, `layout.screen`, `layout.apply`, `pace`, `punch`, `ramp`). |
+| `shots` | none | A reviewed shot list, from `match` or by hand ([one entry](broll.md#an-entry-of-shotsjson)). An entry's own `ops` replace the default (accepted: `clip.add`, `layout.screen`, `layout.broll`, `layout.apply`, `pace`, `punch`, `ramp`). Applied **once**; later changes go through `match`/`replace-media`, or restore a snapshot by label (`restore --snapshot pre-build`) and run a plain `build`, which rebuilds when its outputs are missing. |
+| `layout` | `"auto"` | `layout auto` turns a circle face over non-layout B-roll into a split, and leaves a `layout:screen-recording` card alone. `false` keeps hand-set looks: use it to keep full-screen content under the face circle, which auto would turn into a split. A look belongs to a whole face clip: where a recording covers only a part of one, cut the face there first (`capcutctl split --at S`). |
 | `camera.stress` | `true` | Small eased pushes on the words hit hardest (`zoom --stress`). Skipped, with the reason, if the energy index is missing. |
 | `camera.reframe` / `cursor` | `false` | Opt-in Vision face reframing / pointer halo from telemetry. |
 | `graphics` | `[]` | Rendered motion graphics, below. |
 | `scenes` | `[]` | Full-frame scenes (`capcutctl mograph scenes`): `scene`, `say`/`at`/`offset`, `params`, `id`. A scene starts **on** its word (it is a cut, not a super that leads it). Placement and the seam-wipe rules: [Scenes](#scenes). |
 | `logos` | `"auto"` | Brands heard in the cut pop once, on the first surviving mention. `[{ "brand": "claude", "say": "كلود" }]` for explicit ones, `false` for none. `false` removes earlier `sig:logo` pops and their SFX; a plan whose logos resolve to none also clears the last build's pops (`stages.graphics.cleared` lists `clearLogos`), unless there was no transcript to judge. A brand with no artwork becomes a text `brand-chip`. |
-| `endcard` | none | `{ "text": "KEYWORD" }` — the keyword card on the full-face CTA in the last 2–4s; KEYWORD is the word the CTA line asks viewers to comment. This is the default CTA. `false` clears the endcard and its cue (`clearEndcard`); omitted or `null` keeps the one already there. |
-| `ending` | the profile's `ending.auto` | The 3-second follow ending appended after the last frame. It opens on the edit's own last picture (captured from the final clip's media with its scale/position), so it continues seamlessly. `true` / `false` (`false` also removes one placed earlier) / `{ "pill", "headline", "sub", "badge", "frame", "noSfx" }` to override the profile's copy for this video (`"badge": ""` hides the badge; e.g. `{ "pill": "الجزء الثاني جاي", "badge": "2" }` for a two-parter). Copy lives in the profile, never in the repo. |
+| `endcard` | none | `{ "text": "KEYWORD" }` — the keyword card on the full-face CTA in the last 2–4s; KEYWORD is the word the CTA line asks viewers to comment. This is the default CTA. A video that asks for nothing has no `endcard`. `false` clears the endcard and its cue (`clearEndcard`); omitted or `null` keeps the one already there. |
+| `ending` | the profile's `ending.auto` (off in the shipped profile) | The 3-second follow ending appended after the last frame. The gate wants an ending there: `true`, an `endcard`, or your own last clip named `ender: …`. It opens on the edit's own last picture (captured from the final clip's media with its scale/position), so it continues seamlessly. `true` / `false` (`false` also removes one placed earlier) / `{ "pill", "headline", "sub", "badge", "frame", "noSfx" }` to override the profile's copy for this video (`"badge": ""` hides the badge; e.g. `{ "pill": "الجزء الثاني جاي", "badge": "2" }` for a two-parter). Copy lives in the profile, never in the repo. |
 | `sound.seams` | `"motivated"` | Transitions + their SFX on picture changes only. `false` for hard cuts (a profile with `seams.hardCutsByDefault`). `false`, or a seams stage skipped because the first picture is not proof, removes the `polish:*` cues and the transitions build recorded placing; hand-made transitions stay. |
 | `sound.music` | `false` | `{ "file": "bed.wav" }` first: the creator's own track from the brief. `{ "prompt": "…" }` is optional, a paid API (`GEMINI_API_KEY`), only when the creator or profile allows it. Optional `volume`, `hits` (seconds); default hits are the graphics and picture changes. With no brief and no file, or a prompt with no key, `build` refuses before its first write (`MUSIC_BRIEF_REQUIRED` / `NO_API_KEY`, pointing at `sound.music.file`). |
 | `sound.duck` | `true` | Duck the bed under speech with native volume keys. |
@@ -65,6 +65,14 @@ before a real build.
 | `sfx` | Override the template's cue (`pop`, `impact`, `enter`, `select`, `click`, `idea`) or `null` for none — the gate then fails it unless another cue is there. |
 | `allowUnsafe` | Permit a box inside the platform UI zones. Rarely right. |
 
+**How long it stands.** `hold` is the rest after the graphic has landed, not its whole time on the screen:
+`"hold": 1` on `slab-super` is 2.3 s in all. `build` prints from when to when each one stands; `mograph
+preview` prints `duration`. A `callout-box` stands 2 s: give it a shorter `hold` when its shot is shorter.
+
+**Which band is whose.** The captions stand at y 634 in a split and at y 1402 on a full face, about 95 px
+high. A graphic without `center` stands above that line. Two do not fit in a split: `number-pop` and a
+`hook-title` of two lines cover the captions there. Look: `capcutctl qa --times … --captions`.
+
 Always look at a template with your real text before building:
 `capcutctl mograph preview --template T --params '{…}' --out /tmp/t.png` (frames on a dark canvas,
 platform-UI zones tinted red).
@@ -77,15 +85,15 @@ its transition scene in `scenes` at a chapter change. The beats and their sounds
 
 | Template | Use it for | Params | Sound |
 |---|---|---|---|
-| `hook-title` | The first-second hook, 2–5 words, key word wiped under an indigo block | `text`, `key?` (word, index, or `false`), `layout?`, `center?`, `hold?` | impact |
-| `keyword-super` | A claim's 1–3 key words, key word in the accent | `text`, `key?`, `layout?`, `center?`, `hold?` | pop |
-| `number-pop` | A stat: counts up, holds, label under it; Latin digits | `value`, `prefix?`, `suffix?`/`unit?`, `label?`, `decimals?`, `layout?`, `center?`, `hold?` | pop |
-| `callout-box` | A rounded stroke that draws around a UI target on a **static** shot | `box: [x, y, w, h]` canvas px, `label?`, `color?` (`accent`/`indigo`), `gap?`, `hold?` | enter |
+| `hook-title` | The first-second hook, 2–5 words, key word wiped under an indigo block | `text`, `key?` (word, index, or `false`), `slab?` (`true`: an ink plate behind the text, for a light background), `layout?`, `center?`, `hold?` | impact |
+| `keyword-super` | A claim's 1–3 key words, key word in the accent | `text`, `key?`, `slab?` (as above), `layout?`, `center?`, `hold?` | pop |
+| `number-pop` | A stat: counts up, holds, label under it; Latin digits | `value`, `prefix?`, `suffix?`/`unit?`, `label?`, `decimals?`, `slab?` (as above), `layout?`, `center?`, `hold?` | pop |
+| `callout-box` | A rounded stroke that draws around a UI target on a **static** shot | `box: [x, y, w, h]` canvas px, `text?` (a plate with these words covers the box), `label?`, `color?` (`accent`/`brand`), `gap?`, `hold?` | enter |
 | `cta-card` | Opt-in only when the creator asks; never over a full-face clip; the default CTA is `endcard`. "اكتب [keyword] في التعليقات" comment card, keyword in an indigo chip | `keyword`, `text?` (with a `{keyword}` slot), `layout?`, `center?`, `hold?` | select |
-| `slab-super` | A hook or claim on solid square slabs: optional small tag above, the line in an ink slab and a brand slab for the key, text rising inside each, accent underline under the key | `text` (1–4 words), `key?` (words of `text`, or `false`), `tag?` (1–3 words), `underline?`, `layout?`, `center?`, `hold?` | pop |
-| `brand-chip` | A white pill naming a tool when there is no logo art (automatic under `logos: auto`) | `name`, `logo?`, `from?` (`right`/`left`), `layout?`, `center?`, `hold?` | pop |
+| `slab-super` | A hook or claim on solid square slabs: optional small tag above, the line in an ink slab and a brand slab for the key, text rising inside each, accent underline under the key | `text` (1–5 words), `key?` (words of `text`, or `false`), `keyAt?` (seconds: the key waits for its own word), `tag?` (1–3 words), `underline?`, `layout?`, `center?`, `hold?` | pop |
+| `brand-chip` | A white pill naming a tool when there is no logo art (automatic under `logos: auto`) | `name`, `variant?` (`chapter`: a large tab), `logo?`, `from?` (`right`/`left`), `layout?`, `center?`, `hold?` | pop |
 
-`callout-box` coordinates are **canvas** pixels. Get them from the frame you will show: `qa --times T`
+`capcutctl mograph list` prints every parameter. `callout-box` coordinates are **canvas** pixels. Get them from the frame you will show: `qa --times T`
 prints each segment's on-canvas rect, and `find --boxes` gives OCR boxes in source pixels — convert
 through the shot's scale/transform, then confirm on a `mograph preview` with `--background` set to
 that `qa` frame. Never place a callout over a clip that is moving (punching or panning) during it.

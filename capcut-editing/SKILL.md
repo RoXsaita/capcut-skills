@@ -36,6 +36,8 @@ Run `capcutctl profile where` first.
   3. **The neutral defaults** — the shipped profile as it is. Placeholder colours; say so in the hand-off.
   4. **Blank** — `capcutctl new --blank`, and ask what they want before adding graphics or seams.
 
+  The user said not to ask, or nobody can answer: take 3, go on, and say it in the hand-off.
+
 Never apply one creator's brand to another. Don't write a brand into a skill or a repo either.
 
 If they hand over a **reference reel** ("edit it like this"), measure it before you plan:
@@ -72,7 +74,7 @@ Without it, the next round proposes the rejected look again.
 ## 1. The talking head — then stop
 
 ```bash
-capcutctl cut FACE.mp4 --lang ar                                   # table + FACE.aroll.json
+capcutctl cut FACE.mp4                                             # table + FACE.aroll.json; --lang CODE when the speech mixes two languages
 capcutctl cut FACE.mp4 --keep 0,2-9 --order 0,2,3,4,5,6,7,8,9 --dry-run
 capcutctl cut FACE.mp4 --keep 0,2-9 --order 0,2,3,4,5,6,7,8,9 --project NAME
 capcutctl scenes --project NAME --transcript                       # read the final script
@@ -80,12 +82,13 @@ capcutctl doctor --project NAME
 ```
 
 Read the whole transcript in story order and decide: which complete take, which instance of a
-repeated line (usually the last, if it is also the most complete), false starts, near-duplicates,
+repeated line (usually the last, if it is also the most complete), false starts (the table marks a
+probable one `false start?`: read it, then drop it or keep it), near-duplicates,
 and the running order (hook → explanation → proof → payoff → CTA). Boundaries, dead air and seam
 repair are arithmetic (gate `seam-silence` measures every seam) — never hand-pick timestamps. Details: [references/aroll.md](references/aroll.md).
 **The CTA always goes at the end**, wherever it was said (use `--order`); the follow ender sits on it.
 **Content fills the frame by default:** either full screen with the face as the small circle, or
-an equal split. The ~80% boxed card on the plate is rare, and only when zoomed so the UI reads.
+the split: the recording in the top third (y 0–640), the face below it. The ~80% boxed card on the plate is rare, and only when zoomed so the UI reads.
 Full face only for the hook, the key line and the CTA, a few seconds each.
 
 **Replace the room before sign-off** when the profile sets `brand.background.plate`
@@ -107,6 +110,7 @@ a build rolled back, keeps the previous graphics while `gate` still passes.
 
 **Stop and get the cut signed off.** Everything else anchors to it. After sign-off a recut is
 cheap — `build` re-anchors every graphic to its words — but a wrong keep-list poisons all of it.
+The user said not to ask: go on, and put the lines you kept, dropped and moved in the hand-off.
 
 **Prep before the A-roll exists** builds nothing. Write edit.json with `say` anchors from the
 script lines (no `at` seconds, no `shots`), render graphics with `mograph preview` on the real
@@ -123,8 +127,24 @@ capcutctl match --project NAME --screen SCREEN.mp4 --out shots.json   # sentence
 capcutctl verify-shots --project NAME --shots shots.json               # exit 1 on CONTRADICTED: change that shot
 ```
 
-Edit `shots.json`: a weak match means another moment, a still or a graphic; full face is the last
-resort. The picture must **prove the
+`shots.json` has one entry per sentence. `match` sets `"decision"` to `place`, `flag` (not sure) or
+`none`; `build` takes only `place`. Decide each `flag` yourself, or write an entry by hand. This one is complete:
+
+```json
+[ { "id": "s1", "sentence": "what is said here", "decision": "place", "media": "SCREEN.mp4",
+    "timeline": { "start": 9, "end": 12 }, "source": { "in": 5, "out": 8 } } ]
+```
+
+`timeline` is its place in the edit, `source` the moment in the recording, both in seconds. The file says
+the rest: a portrait window goes into the framed card with the face as the circle, a landscape recording
+into the split. A clip that you add yourself with `capcutctl add` is not framed yet: run the
+`layout broll` line that `add` prints, with the row of the action, then `layout auto`.
+
+`match` needs a take of `rl2`, the screen recorder of this kit's author: it writes a list of the screen's
+changes and clicks beside the video. Any other recording gives `MATCH_NO_CHANGES`: search it with
+`capcutctl find "WORDS" --media SCREEN.mp4 --shows`, look at the frames, and write the entries by hand.
+
+A weak match means another moment, a still or a graphic; full face is the last resort. The picture must **prove the
 words**: verify the verb on before/action/after frames, separate waiting (ramp it) from the action
 (readable) and the result (hold it), one focus per shot, and the first 1.5s must show proof.
 Details and OCR discipline: [references/broll.md](references/broll.md).
@@ -154,7 +174,8 @@ The creator re-records a screen take after the build: conform it, don't rebuild 
 ```
 
 Use the profile's `brand.house` pieces (here `slab-super`), else `hook-title` / `keyword-super`.
-`endcard` carries the KEYWORD: the word the CTA line asks viewers to comment.
+`endcard` carries the KEYWORD: the word the CTA line asks viewers to comment. The speaker asks for
+nothing: leave `endcard` out, and write `"ending": true`, because the gate wants an ending on the last frame.
 Never patch its position after the build: the top 290 px sit under the platform's top bar. If a copied
 production script (often `tools/levels.py`) has a `sig-endcard` line that sets `transform`, delete that line.
 
@@ -169,6 +190,10 @@ production script (often `tools/levels.py`) has a `sig-endcard` line that sets `
 - **Claims:** one super of 1–3 words, never the whole sentence, at most one per ~6s. **Numbers:**
   `number-pop`. **Instructions:** `punch` onto the element, or a `callout-box` on a *static* shot
   (never both on one target). Leave rests: not every sentence gets a graphic.
+- **Which band is whose:** the captions own y 634 in a split and y 1402 on a full face, about 95 px high.
+  Graphics stand above that line, and between y 290 and 1500: the apps cover the rest. The default places do
+  this for one line of text. In a split, `number-pop` and a `hook-title` of two lines reach down over the
+  captions: give them a full face, or use `slab-super` there.
 - **CTA:** the line moved last (`--order`), full face, nothing drawn over the face; the endcard
   carries the keyword in the last 2–4s; the profile's `ending.auto` follow ender comes after.
 - **Ending:** the profile's `ending.auto` appends the 3-second follow ending after the last
@@ -191,8 +216,8 @@ The grammar behind these choices: [references/grammar.md](references/grammar.md)
 
 ```bash
 capcutctl mograph preview --template number-pop --params '{"value":90,"suffix":"%"}' --out /tmp/n.png   # look first
-capcutctl build --project NAME --edit edit.json --dry-run
-capcutctl close
+capcutctl build --project NAME --edit edit.json --dry-run # the plan with its times; no gate
+capcutctl close                                          # or `capcutctl stage start --project NAME`, and CapCut stays open
 capcutctl build --project NAME --edit edit.json          # exit 1 while the gate fails
 capcutctl gate --project NAME                            # re-check on its own at any time
 ```
@@ -206,7 +231,10 @@ on that take ([pitfalls](references/pitfalls.md)).
 
 **`build` never writes captions**, so the first gate always FAILs `captions`; build prints
 `next: capcutctl captions`. Run `capcutctl captions --project NAME` once after the first build,
-when the cut is final. After any layout change, run `capcutctl captions --reposition --project NAME`
+when the cut is final. **It sends the text of the captions to a small language model** (the creator's own
+signed-in `codex` or `claude` command) that corrects typing errors. With
+`CAPCUTCTL_CAPTION_TEXT_CHAIN=off` in front of the command, nothing leaves the computer: use it when the
+text is private, or when the creator does not want this. After any layout change, run `capcutctl captions --reposition --project NAME`
 (the `caption-face` FAIL prints it).
 After keyframes that shrink or grow a circle face, run it with `--clamp`, then look at each move: no word
 may cross the face, even for a few frames.
@@ -224,7 +252,8 @@ only what a row cannot decide for you:
 | `template-repeat` | A different template, or drop the second one |
 | `seam-silence` | Run the `ripple` it prints, exactly. A deliberate pause: `--pause SECONDS` on `gate`/`export`. "Not checked": run `cut` on that take, or let the export be measured |
 | `seam-words` (warn) | Listen to 1s each side of each time it names; move the cut into the nearest quiet frame, or remove the repeat. A pass is not proof: it misses soft lead-ins, tails clipped by about 30 ms and missing sentences |
-| `caption-face` | A FAIL is a word on the face; a warn is a word close to the chin: look at the frame. No room under the chin: move the face up or zoom less |
+| `caption-face` | A FAIL is a word on the face; a warn is a word close to the chin: look at the frame (`qa --captions`). No room under the chin: the face is too big there. Take its zoom out with `capcutctl keyframe --clear --segments ID`, or give the moment a split |
+| `layout-filled` | A look belongs to a whole face clip, so a recording that covers only a part of one leaves the rest of the top empty. Cut the face there (`capcutctl split --at S`) and run `layout auto`, or make the recording longer |
 | `clear-background` | Never send the user into CapCut for it: `layout background` also repairs CapCut's own canvas blur |
 | `captions` | None yet: run `captions`. To redo them, or with two layers: `captions --replace`, never `restore` or a `track.remove` spec |
 | `caption-style` | The command it prints keeps text and timing |
@@ -309,18 +338,20 @@ by energy yourself.
    trace (`click`, `typing_burst`): dictated prompts and empty traces get nothing. For every
    visible typed command, Enter or click with no `polish:click`/`polish:type` cue, find the frame,
    run `capcutctl sfx --project NAME --sound click --cues AT:DUR --dry-run` (`typing`, `click` or
-   `enter`), then the same without `--dry-run`. Overlaps take the next lane by themselves.
+   `enter`), then the same without `--dry-run`. `click`, `enter`, `pop` and `impact` always work;
+   `typing` needs the recording in CapCut's own cache. Overlaps take the next lane by themselves.
    Word swaps and local sounds use `capcutctl sfx --project NAME --file PATH --cues AT[:DUR]`,
    never an alpha-0 video carrier or a cloned segment; `add` refuses audio files (`ADD_AUDIO`)
    and points here. Overlapping cues take the next lane (`sfx-keys-2`…); exact repeats are
    skipped as `SFX_DUPLICATE`.
-2. **Captions drawn on the frames.** `qa` cannot draw native text, so composite each caption's
-   text at its `transform.y` onto the qa frame and look; `gate` catches only the geometry.
+2. **Captions on the frames.** `capcutctl qa --project NAME --times … --captions` draws each word where it
+   will stand. Look at one frame of each graphic and each layout: `gate` does not see a graphic on a word.
+   CapCut draws the words itself, so its own look can differ a little.
 
 Then look for the review rules the gate does not check either:
 
-- a split never has an empty or black half (gate `layout-filled` catches an empty one; look for
-  halves that are filled but read black);
+- the top third of a split is never empty or black (gate `layout-filled` catches an empty one; look for
+  one that is filled but reads black);
 - never blur a device screen the viewer must read (a deliberate tease blur is the exception);
 - process videos use full-size, readable screens;
 - a named input is flashed for 0.5–1s.
@@ -332,7 +363,8 @@ Check the opening and one dense section with sound. Then tell the user, in this 
    one line (`mograph-import` until the Mac checklist in the CLI's `docs/mograph.md` has passed,
    `unseen-layers`); every `SKIPPED <stage>` line build printed, and any review WARN
    (`REVIEW_ROUNDS_EXHAUSTED`, `REVIEW_DISCARDED_AGAIN`).
-3. What you could not check (sound in native effects, motion easing at full speed).
+3. What you could not check (sound in native effects, motion easing at full speed), and each choice that
+   you made because nobody could be asked: the style, the cut, the ending.
 4. Ask how many minutes of manual fixing it took, and record it — the target is under ten.
 
 **Any rendered file** — an authorized export, or one the user supplies — gets an X-ray:

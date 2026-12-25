@@ -163,15 +163,16 @@ Consequences worth remembering:
 
 ## Starting a video
 
-`capcutctl new --project NAME --media FILE --scenes 0:6@122.4,6:12,12:18` duplicates
-**Preset 3**, parks its template clips 30 seconds after the new scenes, registers the draft
-so CapCut lists it, and prints `contentTrack` — the track your scenes landed on, which
-the layout commands need. `--blank` for an empty timeline. `--from SOURCE` copies an existing
+`capcutctl new --project NAME --media FILE --scenes 0:6@122.4,6:12,12:18` makes a draft with these
+scenes, registers it so CapCut lists it, and prints `contentTrack` — the track your scenes landed on,
+which the layout commands need. It starts from an empty timeline (`--blank` makes sure of it). Only where a
+draft called "Preset 3" exists, the author's own end card, `new` copies that one and parks its clips
+30 seconds after the new scenes. `--from SOURCE` copies an existing
 edit instead, with its paths rewritten (see capcut-cli). Files of 1 MB or more are copied as
 APFS clones on macOS, as in `localize`, `stage` and `variant`.
 
-New scenes never inherit the template's mask/effect/animation materials. Preset 3's
-backdrop segment carries a Blur; cloning it wholesale blurs every scene in the project.
+New scenes never inherit the template's mask/effect/animation materials. A backdrop segment in
+such a draft carries a Blur; cloning it wholesale blurs every scene in the project.
 
 ## The layouts are a command, not a judgement call
 

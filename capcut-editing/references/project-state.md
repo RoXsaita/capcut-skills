@@ -20,7 +20,7 @@ to the maintained CLI commands, for example:
 
 ```bash
 capcutctl cut /path/to/face.mp4
-capcutctl find "Build" --media /path/to/screen.mp4 --shows --refresh
+capcutctl find "Build" --media /path/to/screen.mp4 --shows
 ```
 
 Indexes cache under `~/Downloads/.video-index/` as

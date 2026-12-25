@@ -184,8 +184,7 @@ The creator may have touched it, and CapCut rewrites what it saves. Before the n
 Do not read "cover" as "B-roll covering the face". In the author's vocabulary the **main track is the
 cover**, and nothing ever goes there. "Move it off the cover" = move it onto an overlay.
 
-Tell for getting this right without asking: open `Preset 3` and look at track 0. It has zero
-segments. That is the convention.
+Track 0 of a project that `capcutctl new` made has zero segments. That is the convention.
 ## Do not derive CapCut geometry — render it and compare to a real frame
 
 Transform sign, scale semantics and mask offsets are easy to reason about and easy to get exactly

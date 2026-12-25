@@ -7,7 +7,7 @@ path is **one analysis → one semantic review → one dry run → one build →
 one doctor-gated hand-off**, then stop for sign-off.
 
 ```bash
-capcutctl cut FACE.mp4 --lang ar
+capcutctl cut FACE.mp4                      # --lang CODE when the speech mixes two languages
 capcutctl cut FACE.mp4 --keep 0,2,3,6-10 --order 0,2,3,6,7,8,9,10 --dry-run
 capcutctl cut FACE.mp4 --keep 0,2,3,6-10 --order 0,2,3,6,7,8,9,10 --project NAME
 capcutctl scenes --project NAME --transcript
@@ -44,8 +44,8 @@ change the beat or the order.
 followed by another beat) are warnings only. They print with the lint and are written to the
 plan's `cta` key (`FACE.plan.json`); the CTA still goes last (`--order`).
 
-The `scenes --transcript` audit joins transcript segments that overlap a clip boundary, so a
-boundary word can appear twice; it is an audit feed, not proof.
+`scenes --transcript` prints the words that are heard in each clip, by the time of each word. Whisper
+has these times, so it is an audit feed, not proof.
 
 ## Your job: the calls a transcript cannot make
 
@@ -56,8 +56,9 @@ surviving script aloud or in sequence and make the calls a transcript cannot mak
 - **which take** — speakers warm up as they go, so the last is usually best
 - **which instance of a repeated line** — the house rule: *"generally the last cut of a specific thing
   is better."* Sanity-check that the last is also the most complete; it usually gains a word
-- **false starts** — a short beat whose full version appears later. These often do *not* cluster
-  as duplicates, because the complete version continues past the shared opening
+- **false starts** — a short beat whose full version appears later. `cut` marks a probable one
+  `false start?` in its table, and leaves it out when it is sure. Read each one: a speaker also repeats an
+  opening on purpose
 - **near-duplicates the clustering missed** — different phrasings of one idea
 - **running order** — use `--order` when later retakes belong earlier, or when source order is not
   the clearest hook → explanation → proof → payoff → CTA
