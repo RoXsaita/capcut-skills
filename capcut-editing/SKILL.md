@@ -33,7 +33,8 @@ Run `capcutctl profile where` first.
      `tokens.font` and `styles` with them. [capcut-motion](../capcut-motion/SKILL.md) says what each part is for.
   2. **Measure their own edits** — `capcutctl harvest --profile FILE`, and copy what it measured
      into their profile (or pass `"profile": FILE` in `edit.json` for this video only).
-  3. **The neutral defaults** — the shipped profile as it is. Placeholder colours; say so in the hand-off.
+  3. **The neutral defaults** — the shipped profile as it is. Placeholder colours, and the indigo bar of this
+     kit's author on the seam (SETUP.md of the CLI recolours it); say so in the hand-off.
   4. **Blank** — `capcutctl new --blank`, and ask what they want before adding graphics or seams.
 
   The user said not to ask, or nobody can answer: take 3, go on, and say it in the hand-off.
