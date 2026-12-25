@@ -15,7 +15,7 @@ CLI does the mechanics; you make the calls a transcript cannot: which take, whic
 shot proves which sentence, which words deserve a graphic, and what the music should feel like.
 
 **The loop:** cut the face → user signs it off → shot list → `edit.json` → `build` →
-`capcutctl captions --project NAME` → fix until `gate` passes → review frames → hand off; a final export adds the gates and the Gemini review (§6).
+`capcutctl captions --project NAME` → fix until `gate` passes → review frames → hand off; a final export checks the film itself (§6).
 Everything after sign-off is one command.
 
 ## 0. Setup and the one style question
@@ -380,10 +380,12 @@ the gate with `gate --project NAME --xray DIR`. Every UNKNOWN and NOT CHECKED go
 How to read it, what each verdict means, the measured catch rates and blind spots:
 [references/render-qa.md](references/render-qa.md). `check-export` is the quick summary.
 
-## 6. Final export: gates, then Gemini, at most two rounds
+## 6. Final export: the checks of the film, and Gemini where the creator wants it
 
 A final export (only when the user asks for one) is the last loop, and `export` runs it without
-being told: **edit → export → gates → Gemini review → fix → re-export**.
+being told: **edit → export → checks → fix → re-export**. A Gemini review comes after the checks
+only where the creator switched it on: `--gemini` for one export, or `"final": {"gemini": true}` in
+their own profile.
 
 ```bash
 capcutctl export --project NAME --out final.mp4 [--script script.txt] [--review-copy]   # exit 1 until it all passes
@@ -391,24 +393,28 @@ capcutctl review-video --decide final.review/round-1/review.json --issue G3 --ve
 capcutctl gate --project NAME --xray final.xray --review final.review/round-1/review.json
 ```
 
-`export` does the CapCut part alone. Call it once: no loop around it, no `sleep`, no check for a
-running CapCut, no idle test, no `caffeinate`. It checks the media and the disk, then waits up to
-`--wait` seconds (900) for another session's export, a locked screen, a screen recording, a CapCut
-the creator has open and a pause in their typing; it says on stderr what it waits for. It opens
-CapCut, repeats what CapCut did not react to, and ends only the one it opened. Run it as a
-background command: waiting plus exporting can outlast a shell timeout.
+`export` does the CapCut part alone, behind the creator's other apps: they can go on working. Call it
+once, as a background command: no loop around it, no `sleep`, no check for a running CapCut, no
+`caffeinate`. It checks the media and the disk, then waits up to `--wait` seconds (900) for another
+export, a locked screen, a screen recording and a CapCut that somebody works in; it says on stderr
+what it waits for. It repeats what CapCut did not react to, and ends only the CapCut that it opened.
 
 - Exit 0: done. Exit 1: exported, the gate fails; fix the rows.
 - Exit 2: stopped. The message names the fix (`EXPORT_MEDIA_*`: the command to run). Do that, then
   export again once.
-- Exit 6, `EXPORT_BLOCKED`: a rulebook check refused the film itself. Fix the edit. The same edit
-  gives the same answer, so another export only takes the creator's screen again.
+- Exit 3: not now, and nothing is wrong with the edit. Run the same export later.
+- Exit 6: the same export gives the same answer. `EXPORT_BLOCKED`: a rulebook check refused the film,
+  so fix the edit. `EXPORT_NOT_OFFERED`, `EXPORT_WINDOW_IN_WAY`: CapCut shows a window that only the
+  creator can answer, so tell them what it says.
+
+A film called `capcutctl-unchecked-….mp4` has not passed its checks: never hand it on.
 
 `--review-copy` adds a small `final-720p.mp4` to send for review.
 
-1. `export` X-rays the file with its own transcript (`final.xray/`) and gates draft plus X-ray.
-   A FAIL stops there: fix (tables above), re-export. Gemini never sees a failing export.
-2. When the gates pass, `export` runs `review-video`: Gemini (the free web app in the creator's
+1. `export` plays the film to its end, runs the creator's rulebook checks and the X-ray with its own
+   transcript (`final.xray/`) side by side, and the gate puts the answers together. A FAIL stops
+   there: fix (tables above), re-export. Gemini never sees a failing export.
+2. With Gemini on, `export` then runs `review-video`: Gemini (the free web app in the creator's
    own signed-in Chrome, driven through Claude in Chrome; Chrome comes to the front for about a
    minute) watches a proxy with sound and returns JSON into `final.review/round-N/`.
 3. **Gemini is a second opinion, not ground truth.** A review is discarded automatically unless

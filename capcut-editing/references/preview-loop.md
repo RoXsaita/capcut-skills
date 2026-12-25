@@ -46,11 +46,11 @@ frozen past `density.maxStatic`, late first sound, dead air, integrated loudness
 and canvas, fps and length against the project. It exits 1 on a FAIL and lists every flagged
 time. Pass those times to `export-grid --times` and look before you fix anything.
 
-The export command invokes CapCut's real rendering engine through a bounded macOS native
-UI bridge; it is not a headless renderer. It opens CapCut by itself, waits for its turn, for an
-unlocked screen and for the creator's hands, and closes the CapCut that it opened. It checks
-project identity, stages a unique output, checks duration and decoding, and preserves the prior
-output if rendering fails. A failure has a name and says what to do: do that, never a loop.
+The export command invokes CapCut's real rendering engine through a macOS UI bridge; it is not a
+headless renderer. It waits for its turn and for an unlocked screen, opens CapCut behind the creator's
+other apps, and closes the CapCut that it opened. It checks that the right project is open, plays the
+film to its end, and keeps the prior output if rendering fails. A failure has a name and says what to
+do: do that, never a loop.
 
 Inspect the actual export grid at changed shots and camera rest/peak/return, including the
 opening and ending. Check that the pictured prompt, action, price and result match the

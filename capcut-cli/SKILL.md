@@ -299,10 +299,11 @@ unavoidable. `doctor` reports `MEDIA_PREFRAMED` / `MEDIA_ORIGIN_LOST` on older p
   or `export --no-gate`. `preview`, `qa --project` and `xray --project` take the edit range from
   the CLI, so a stale `created.contentEnd` no longer cuts the CTA or ender: never edit
   `contentEnd` to fix a short preview.
-- **`export`** — CapCut's real renderer through a bounded macOS UI bridge. **Only on an explicit
-  request.** One call: it waits for its turn, the screen and the creator's hands by itself, so
-  never wrap it in a loop. Exit 1 = the gate fails, 2 = stopped (the message says what to do),
-  6 = `EXPORT_BLOCKED`, a rulebook check refused the film: fix the edit, never just export again.
+- **`export`** — CapCut's real renderer, behind the creator's other apps. **Only on an explicit
+  request.** One call: it waits for its turn and for the screen by itself, so never wrap it in a
+  loop. Exit 1 = the gate fails, 2 = stopped (the message says what to do), 3 = not now (the same
+  call later), 6 = the same call gives the same answer: `EXPORT_BLOCKED` is a rulebook check that
+  refused the film, so fix the edit.
   Its gate uses the profile/style `build` recorded; `--profile` / `--style` override it.
   `EXPORT_TAIL_PAST_CONTENT` refuses a draft that runs past the edit's end,
   `EXPORT_DURATION_MISMATCH` a render of the wrong length.
