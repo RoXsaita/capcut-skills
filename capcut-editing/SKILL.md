@@ -323,7 +323,7 @@ score history shows if an old note came back.
 
 ```bash
 capcutctl qa --project NAME --times 0.4,3.2,9.8 --sheet        # hook, each graphic's hold, each punch
-capcutctl preview --project NAME --from 0 --to 8 --out /tmp/open.mp4
+capcutctl preview --project NAME --out /tmp/film.mp4            # the whole film: about 20 s for a minute of it
 capcutctl doctor --project NAME
 ```
 
@@ -471,6 +471,7 @@ before the next write: keep the creator's edits, repair what the save did.
 | File | Use it for |
 |---|---|
 | `references/edit-plan.md` | The `edit.json` schema, template catalogue and parameters, defaults |
+| `references/film-plan.md` | A film without a take: voice lines and finished pictures, one `edit.json` with `lines` |
 | `references/grammar.md` | Motion grammar: what each beat gets, density, rest, the never-list |
 | `references/aroll.md` | Talking-head judgement, the acoustic boundary rules, escalation |
 | `references/aroll-indexing.md` | The three indexes and the linter's calibration — when diagnosing a seam |

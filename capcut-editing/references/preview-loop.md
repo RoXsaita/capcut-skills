@@ -7,12 +7,13 @@ ends with `doctor` and user approval; it does not require a full proxy render.
 
 ```bash
 capcutctl qa --project NAME --times 3,9,15
-capcutctl preview --project NAME --from 9 --to 15 --out preview.mp4
+capcutctl preview --project NAME --out preview.mp4            # add --from 9 --to 15 for a part
 ```
 
 `qa` writes one frame per time, named by it (`t30.png` for 30s), and draws no guide line unless
 you pass `--guide Y` (`--guide 960` is the half line, burned in red). It ends with a
-`frames: N in DIR (…)` line naming the files; `--sheet` wraps at min(n, 6) columns. Run `preview` at the default `--fps 6`,
+`frames: N in DIR (…)` line naming the files; `--sheet` wraps at min(n, 6) columns. Run `preview` at the default `--fps 6`
+(a minute of film takes about 20 seconds, so look at the whole film, not only at a part),
 under the heavy lock when the environment sets one (`lockf -k "$CAPCUTCTL_HEAVY_LOCK" capcutctl preview …`).
 `PREVIEW_TOO_SLOW` (exit 3) means it would overrun `--max-minutes`: shorten `--from`/`--to`, or, when
 export is authorized, watch a non-final native render (`export --no-gate`) instead.
