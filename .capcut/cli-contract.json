@@ -917,6 +917,7 @@
         "--at-broll",
         "--at-cuts",
         "--at-scenes",
+        "--captions",
         "--cut-window",
         "--expect",
         "--fps",

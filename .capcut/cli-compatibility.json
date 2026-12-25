@@ -10,8 +10,8 @@
   "requiredContractVersion": 2,
   "minimumCliVersion": "0.1.1",
   "contractSyncedFrom": {
-    "commit": "f73d522",
-    "branch": "next-integration",
+    "commit": "1309f6c",
+    "branch": "short-records",
     "cliVersion": "0.1.1"
   }
 }
