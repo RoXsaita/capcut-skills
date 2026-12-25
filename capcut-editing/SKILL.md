@@ -5,7 +5,7 @@ description: >
   project that is ready to post, with capcutctl. THE skill for any CapCut editing request: the
   first-run style question, the A-roll cut and sign-off, the shot list, writing edit.json (the
   judgement: hook, graphics on words, brands, CTA, music brief), `capcutctl build`, the blocking
-  `capcutctl gate`, review and hand-off. The command reference is capcut-cli.
+  `capcutctl gate`, review and hand-off. The rules that the commands enforce are in capcut-cli.
 ---
 
 # CapCut editing

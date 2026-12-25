@@ -20,39 +20,34 @@ So this checks:
   cli parity    every `capcutctl` command and flag written in a code block or code span
                 (including inside $( ) and backticks), in the kit's shell scripts and in
                 its 'capcutctl …' string literals exists in the CLI's published contract,
-                and the contract we hold is the version we say we are compatible with
+                and some command has each option that a skill names without its command
   coverage      every command in the contract is named as `capcutctl <cmd>` somewhere in
                 a SKILL.md or references/*.md, or is on UNMENTIONED_OK with the reason
-  live cli      with a CLI clone at $CAPCUTCTL_CLI or ../cli, its `contract` and
-                `contract --markdown` match what we vendor (warns; fails with --strict
-                or CAPCUT_STRICT_DRIFT=1). Without one this says "live CLI not checked"
   hygiene       no retired skill name, every reference opens with an H1, and no
                 personal home path, hard-coded hex colour, or token listed in
                 $CAPCUT_PERSONAL_TOKENS (comma-separated, kept out of git) in a skill
-  reference     capcut-cli/reference.md was generated from the vendored contract: same CLI
-                and contract version, and every command's summary and example present
   budget        the happy path stays under HAPPY_PATH_BUDGET lines
   profile       no skill restates a rule the style profile has since replaced
 
-Run:  python3 scripts/validate.py [--strict]   (exit 1 on any finding)
+The contract is docs/cli-contract.json of a clone of capcut-editor-cli: $CAPCUTCTL_CLI, or a
+folder `capcut-editor-cli` or `cli` beside this one. No copy of it is kept here. There was one,
+and each change of the CLI made it old. The CLI runs this file too, in the checks of its own
+pull requests: a new command that no skill names, and a command or option that a skill uses and
+that goes away, stop there before the merge.
+
+Run:  python3 scripts/validate.py   (exit 1 on any finding, 2 without a clone of the CLI)
 """
 from __future__ import annotations
 
-import argparse
-import difflib
 import json
 import os
 import re
 import shlex
-import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ["capcut-cli", "capcut-editing", "capcut-motion"]
-REFERENCE = ROOT / "capcut-cli" / "reference.md"
 # What an agent reads on the happy path. Every line here is context spent before the first
 # edit; the old four-skill set was ~4,600 lines and 37 commits stale.
 HAPPY_PATH = ["capcut-editing/SKILL.md", "capcut-cli/SKILL.md",
@@ -71,11 +66,9 @@ CONTRADICTIONS = [
     (r"remotion[^|\n]*normal case|normal case[^|\n]*remotion|remotion for the rest",
      "drawn B-roll is native mograph first; Remotion is a last resort"),
 ]
-CONTRACT = ROOT / ".capcut" / "cli-contract.json"
-COMPAT = ROOT / ".capcut" / "cli-compatibility.json"
 # Contract commands no skill has to name, and why. Everything else must appear as
-# `capcutctl <cmd>` in a SKILL.md or references/*.md, so a sync that brings in a command
-# cannot pass while the skills never mention it.
+# `capcutctl <cmd>` in a SKILL.md or references/*.md, so a new command of the CLI cannot
+# pass while the skills never mention it.
 UNMENTIONED_OK = {
     "oracle": "dev-only round-trip capture/diff of a disposable project, never a real edit",
     "version": "prints the installed version; `preflight` and `contract` already carry it",
@@ -95,13 +88,8 @@ PERSONAL = [
     *[(re.compile(re.escape(token.strip()), re.I), "a personal token")
       for token in os.environ.get(PERSONAL_TOKENS_ENV, "").split(",") if token.strip()],
 ]
-STRICT_DRIFT_ENV = "CAPCUT_STRICT_DRIFT"
-SYNC_SCRIPT = ROOT / "scripts" / "sync-cli.sh"
 
 findings: list[str] = []
-# Live-CLI drift: printed as warnings, promoted to findings by --strict.
-drift: list[str] = []
-live_status = "live CLI not checked"
 
 
 def fail(where: str, message: str) -> None:
@@ -109,7 +97,7 @@ def fail(where: str, message: str) -> None:
 
 
 def skill_docs() -> list[Path]:
-    """What an agent reads as a skill: each SKILL.md and its references/ (not reference.md)."""
+    """What an agent reads as a skill: each SKILL.md and its references/."""
     return sorted([*ROOT.glob("*/SKILL.md"), *ROOT.glob("*/references/*.md")])
 
 
@@ -236,39 +224,27 @@ def scan_regions(path: Path):
         yield start, pending
 
 
-def check_cli_parity() -> None:
-    if not CONTRACT.exists():
-        fail(".capcut/cli-contract.json", "missing — copy it from the CLI's docs/")
-        return
-    if not COMPAT.exists():
-        fail(".capcut/cli-compatibility.json", "missing")
-        return
-    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    compat = json.loads(COMPAT.read_text(encoding="utf-8"))
+def cli_contract() -> tuple[dict, Path]:
+    """What the CLI can do, as its own clone says it, and the file that says it."""
+    clones = [os.environ["CAPCUTCTL_CLI"]] if os.environ.get("CAPCUTCTL_CLI") else [
+        ROOT.parent / "capcut-editor-cli", ROOT.parent / "cli"]
+    for clone in clones:
+        path = Path(clone).expanduser() / "docs" / "cli-contract.json"
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8")), path
+    print(f"skills validate: no docs/cli-contract.json in {' or '.join(map(str, clones))}. Run "
+          "`git clone https://github.com/RoXsaita/capcut-editor-cli.git ../capcut-editor-cli` here, "
+          "or set CAPCUTCTL_CLI to your clone.", file=sys.stderr)
+    sys.exit(2)
 
-    # The contract we hold must be the one we claim to be written against.
-    if contract.get("contractVersion") != compat.get("requiredContractVersion"):
-        fail(".capcut/cli-compatibility.json",
-             f"requiredContractVersion {compat.get('requiredContractVersion')} but the "
-             f"vendored contract is version {contract.get('contractVersion')}")
-    synced_commit = str((compat.get("contractSyncedFrom") or {}).get("commit") or "")
-    if synced_commit.endswith("-dirty"):
-        fail(".capcut/cli-compatibility.json",
-             f"contractSyncedFrom.commit {synced_commit!r} was synced from uncommitted CLI "
-             "changes — commit them in the CLI and run scripts/sync-cli.sh from a clean tree")
-    synced = (compat.get("contractSyncedFrom") or {}).get("cliVersion")
-    if synced and synced != contract.get("cliVersion"):
-        fail(".capcut/cli-compatibility.json",
-             f"contractSyncedFrom.cliVersion {synced!r} but the vendored contract says "
-             f"{contract.get('cliVersion')!r} — refresh both together")
 
-    commands = contract["commands"]
+def check_cli_parity(commands: dict) -> None:
     for path in markdown_files():
         for number, region in scan_regions(path):
             scan_invocations(region, commands, f"{path.relative_to(ROOT)}:{number}")
     # The kit's shell scripts print and run capcutctl lines an agent copies verbatim.
     for path in sorted(ROOT.rglob("*.sh")):
-        if ".git" in path.parts or path == SYNC_SCRIPT:
+        if ".git" in path.parts:
             continue
         for number, line in shell_lines(path):
             scan_invocations(line, commands, f"{path.relative_to(ROOT)}:{number}")
@@ -406,17 +382,28 @@ def scan_invocations(region: str, commands: dict, where: str) -> None:
                 fail(where, f"`capcutctl {name}` has no {flag} in the CLI contract")
 
 
-def check_commands_mentioned() -> None:
+# Options in the texts that no command has: of other programs, or a second name that `notes` takes.
+OTHER_OPTIONS = {"--add", "--cask", "--decision", "--grep", "--help", "--key", "--opaque", "--outstanding", "--take"}
+
+
+def check_bare_options(commands: dict) -> None:
+    """`cut --trim-beat`, without `capcutctl` in front, is a claim too: some command must have the option."""
+    known = OTHER_OPTIONS.union(*(entry["options"] for entry in commands.values()))
+    for path in skill_docs():
+        for number, region in scan_regions(path):
+            for flag in re.findall(r"(?<![\w-])--[a-z][a-z0-9-]*", region):
+                if flag not in known:
+                    fail(f"{path.relative_to(ROOT)}:{number}", f"no command of the CLI has {flag}")
+
+
+def check_commands_mentioned(commands: dict) -> None:
     """A command no skill names is a command an agent never reaches for."""
-    if not CONTRACT.exists():
-        return
-    commands = json.loads(CONTRACT.read_text(encoding="utf-8")).get("commands", {})
     corpus = "\n".join(path.read_text(encoding="utf-8") for path in skill_docs())
     for name in sorted(commands):
         if name in UNMENTIONED_OK:
             continue
         if not re.search(rf"\bcapcutctl\s+{re.escape(name)}(?![\w-])", corpus):
-            fail(".capcut/cli-contract.json",
+            fail("coverage",
                  f"`capcutctl {name}` is in the CLI contract but no SKILL.md or references/*.md "
                  "names it — document it, or add it to UNMENTIONED_OK in scripts/validate.py "
                  "with the reason")
@@ -453,109 +440,8 @@ def check_hygiene() -> None:
                                                  "creator-neutral, the brand lives in the profile")
 
 
-# ------------------------------------------------------------------------------ live cli
-
-def find_live_cli() -> tuple[Path | None, str]:
-    """The CLI entry to compare against, and how to name it: $CAPCUTCTL_CLI, else ../cli."""
-    configured = os.environ.get("CAPCUTCTL_CLI", "").strip()
-    if configured:
-        path = Path(configured).expanduser()
-        entry = path if path.is_file() else path / "bin" / "capcutctl.mjs"
-        return (entry if entry.is_file() else None), "$CAPCUTCTL_CLI"
-    entry = ROOT.parent / "cli" / "bin" / "capcutctl.mjs"
-    return (entry if entry.is_file() else None), "../cli"
-
-
-def contract_drift(vendored: dict, live: dict) -> list[str]:
-    """What changed between the vendored contract and the live one, command by command."""
-    changes = [f"{key} {vendored.get(key)!r} vendored, {live.get(key)!r} live"
-               for key in ("contractVersion", "cliVersion") if vendored.get(key) != live.get(key)]
-    for key in sorted((set(vendored) | set(live)) - {"contractVersion", "cliVersion", "commands"}):
-        if vendored.get(key) != live.get(key):
-            changes.append(f"the contract's {key} section changed")
-    old, new = vendored.get("commands", {}), live.get("commands", {})
-    if sorted(set(new) - set(old)):
-        changes.append("commands added: " + ", ".join(sorted(set(new) - set(old))))
-    if sorted(set(old) - set(new)):
-        changes.append("commands removed: " + ", ".join(sorted(set(old) - set(new))))
-    for name in sorted(set(old) & set(new)):
-        before, after = old[name], new[name]
-        for field in ("options", "subcommands"):
-            gained = sorted(set(after.get(field) or []) - set(before.get(field) or []))
-            lost = sorted(set(before.get(field) or []) - set(after.get(field) or []))
-            if gained:
-                changes.append(f"`{name}` {field} added: {', '.join(gained)}")
-            if lost:
-                changes.append(f"`{name}` {field} removed: {', '.join(lost)}")
-        for field in ("summary", "example"):
-            if before.get(field) != after.get(field):
-                changes.append(f"`{name}` {field} changed: {after.get(field)!r}")
-        rest = sorted(key for key in set(before) | set(after)
-                      if key not in ("options", "subcommands", "summary", "example")
-                      and before.get(key) != after.get(key))
-        if rest:
-            changes.append(f"`{name}` {', '.join(rest)} changed")
-    return changes
-
-
-def check_cli_live() -> None:
-    """Compare the vendored contract and reference with a live CLI, when one is at hand.
-
-    CI has only the vendored copy, and a copy can only agree with itself. The CLI drift
-    workflow diffs against CLI main on a schedule; this does the same locally, by name.
-    """
-    global live_status
-    entry, label = find_live_cli()
-    if entry is None:
-        if label == "$CAPCUTCTL_CLI":
-            drift.append("live CLI: $CAPCUTCTL_CLI has no bin/capcutctl.mjs")
-        live_status = "live CLI not checked (set CAPCUTCTL_CLI to a capcut-editor-cli clone)"
-        return
-    if not shutil.which("node") or not CONTRACT.exists():
-        live_status = f"live CLI not checked ({label}: node not found)"
-        return
-    outputs = []
-    with tempfile.TemporaryDirectory(prefix="skills-validate-home-") as home:
-        # A temp HOME: the contract must not depend on whoever runs this, or their profile.
-        env = {**os.environ, "HOME": home}
-        for args in (["contract"], ["contract", "--markdown"]):
-            try:
-                done = subprocess.run(["node", str(entry), *args], env=env, capture_output=True,
-                                      text=True, timeout=120)
-            except (OSError, subprocess.TimeoutExpired) as error:
-                drift.append(f"live CLI ({label}): `capcutctl {' '.join(args)}` did not run: {error}")
-                live_status = f"live CLI ({label}) did not run"
-                return
-            if done.returncode != 0:
-                first = (done.stderr.strip().split("\n") or [""])[0]
-                drift.append(f"live CLI ({label}): `capcutctl {' '.join(args)}` exited "
-                             f"{done.returncode}: {first}")
-                live_status = f"live CLI ({label}) failed"
-                return
-            outputs.append(done.stdout)
-    try:
-        live = json.loads(outputs[0])
-    except ValueError as error:
-        drift.append(f"live CLI ({label}): `capcutctl contract` is not JSON: {error}")
-        live_status = f"live CLI ({label}) failed"
-        return
-    changes = contract_drift(json.loads(CONTRACT.read_text(encoding="utf-8")), live)
-    for change in changes:
-        drift.append(f"live CLI ({label}) vs .capcut/cli-contract.json: {change}")
-    if REFERENCE.exists() and REFERENCE.read_text(encoding="utf-8") != outputs[1]:
-        lines = sum(1 for line in difflib.unified_diff(
-            REFERENCE.read_text(encoding="utf-8").split("\n"), outputs[1].split("\n"), n=0)
-            if line[:1] in "+-" and not line.startswith(("+++", "---")))
-        drift.append(f"live CLI ({label}) vs capcut-cli/reference.md: `contract --markdown` "
-                     f"differs on {lines} line(s)")
-    live_status = (f"live CLI ({label}) drifted; refresh with scripts/sync-cli.sh" if drift
-                   else f"live CLI ({label}) matches")
-
-
-def check_dry_run_claim() -> None:
+def check_dry_run_claim(guarantee: str) -> None:
     """The claim that broke: "Everything that writes takes --dry-run" was false."""
-    contract = json.loads(CONTRACT.read_text(encoding="utf-8")) if CONTRACT.exists() else {}
-    guarantee = (contract.get("dryRun") or {}).get("guarantee")
     for path in markdown_files():
         text = path.read_text(encoding="utf-8")
         for number, line in enumerate(text.split("\n"), 1):
@@ -563,28 +449,6 @@ def check_dry_run_claim() -> None:
                 fail(f"{path.relative_to(ROOT)}:{number}",
                      "this repeats the false guarantee that everything which writes takes "
                      f"--dry-run. The CLI's actual claim is: {guarantee!r}")
-
-
-def check_reference() -> None:
-    """The command reference is generated; prove it came from the contract we vendor."""
-    if not REFERENCE.exists():
-        fail("capcut-cli/reference.md", "missing — `capcutctl contract --markdown > capcut-cli/reference.md`")
-        return
-    if not CONTRACT.exists():
-        return
-    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    text = REFERENCE.read_text(encoding="utf-8")
-    header = re.search(r"from CLI (\S+), contract v(\d+)", text)
-    if not header or header.group(1) != contract.get("cliVersion") \
-            or int(header.group(2)) != contract.get("contractVersion"):
-        fail("capcut-cli/reference.md", "was not generated from the vendored contract — regenerate "
-                                        "both together with scripts/sync-cli.sh")
-    for name, entry in contract.get("commands", {}).items():
-        summary, example = entry.get("summary"), entry.get("example")
-        if summary and summary not in text:
-            fail("capcut-cli/reference.md", f"stale: the summary of `{name}` differs from the contract")
-        if example and example.replace("|", "\\|") not in text:
-            fail("capcut-cli/reference.md", f"stale: the example for `{name}` differs from the contract")
 
 
 def check_budget() -> None:
@@ -608,37 +472,27 @@ def check_profile_contradictions() -> None:
                     fail(f"{path.relative_to(ROOT)}:{number}", f"contradicts the style profile: {why}")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate the skills against themselves and the CLI.")
-    parser.add_argument("--strict", action="store_true",
-                        help=f"fail on live-CLI drift (also {STRICT_DRIFT_ENV}=1); it warns by default")
-    strict = parser.parse_args(argv).strict or os.environ.get(STRICT_DRIFT_ENV) == "1"
-    check_reference()
+def main() -> int:
+    contract, source = cli_contract()
+    if contract.get("contractVersion") != 2:       # another shape: the checks below could pass without a look
+        fail(str(source), f"contract version {contract.get('contractVersion')}; this file reads version 2")
     check_budget()
     check_profile_contradictions()
     check_frontmatter()
     check_referenced_files()
     check_links()
-    check_cli_parity()
-    check_commands_mentioned()
+    check_cli_parity(contract["commands"])
+    check_bare_options(contract["commands"])
+    check_commands_mentioned(contract["commands"])
     check_hygiene()
-    check_dry_run_claim()
-    check_cli_live()
-    if strict:
-        findings.extend(drift)
-    elif drift:
-        print(f"{len(drift)} CLI drift warning(s) (--strict or {STRICT_DRIFT_ENV}=1 fails on them):\n",
-              file=sys.stderr)
-        for warning in drift:
-            print(f"  {warning}", file=sys.stderr)
-        print(file=sys.stderr)
+    check_dry_run_claim(contract["dryRun"]["guarantee"])
     if findings:
         print(f"{len(findings)} finding(s):\n", file=sys.stderr)
         for finding in sorted(set(findings)):
             print(f"  {finding}", file=sys.stderr)
         return 1
-    print("skills validate: frontmatter, files, links, parity with the vendored CLI contract, command "
-          "coverage, generated reference, hygiene, budget and profile all pass; " + live_status)
+    print("skills validate: frontmatter, files, links, commands and flags, command coverage, hygiene, "
+          f"budget and profile all pass against {source}")
     return 0
 
 

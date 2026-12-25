@@ -4,6 +4,8 @@
 A validator nobody has watched fail is a validator that passes because it checks nothing.
 Each case here reintroduces one of the defects the real repository had, in a throwaway
 copy, and asserts the checker reports it.
+
+Needs a clone of capcut-editor-cli, found as validate.py finds it.
 """
 from __future__ import annotations
 
@@ -15,7 +17,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+from validate import ROOT, cli_contract  # noqa: E402
+
 CASES: list[tuple[str, str]] = []
 # Mutations the validator must still accept: a check that cries wolf gets switched off.
 PASS_CASES: list[tuple[str, object]] = []
@@ -35,19 +39,26 @@ def pass_case(name: str):
     return register
 
 
+def contract_of(repo: Path) -> Path:
+    """The command list that a case sees: that of the CLI beside its copy of the repository."""
+    return repo.parent / "cli" / "docs" / "cli-contract.json"
+
+
 def sandbox() -> Path:
-    """A copy of the repository, minus git, that a case can vandalise."""
+    """A copy of the repository, minus git, and of the CLI's command list beside it."""
     temp = Path(tempfile.mkdtemp(prefix="skills-validate-"))
-    shutil.copytree(ROOT, temp / "repo",
-                    ignore=shutil.ignore_patterns(".git", "__pycache__"))
-    return temp / "repo"
+    repo = temp / "repo"
+    shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    contract_of(repo).parent.mkdir(parents=True)
+    shutil.copy(cli_contract()[1], contract_of(repo))
+    return repo
 
 
-def run(repo: Path, *args: str, **env: str) -> tuple[int, str]:
-    # A developer's own CAPCUTCTL_CLI, strict setting or personal tokens must not decide a case.
+def run(repo: Path, **env: str) -> tuple[int, str]:
+    # A developer's own CAPCUTCTL_CLI or personal tokens must not decide a case.
     environ = {key: value for key, value in os.environ.items()
-               if key not in ("CAPCUTCTL_CLI", "CAPCUT_STRICT_DRIFT", "CAPCUT_PERSONAL_TOKENS")}
-    done = subprocess.run([sys.executable, "scripts/validate.py", *args], cwd=repo,
+               if key not in ("CAPCUTCTL_CLI", "CAPCUT_PERSONAL_TOKENS")}
+    done = subprocess.run([sys.executable, "scripts/validate.py"], cwd=repo,
                           env={**environ, **env}, capture_output=True, text=True, timeout=120)
     return done.returncode, done.stdout + done.stderr
 
@@ -57,12 +68,11 @@ def fence(repo: Path, code: str) -> None:
         handle.write(f"\n```bash\n{code}\n```\n")
 
 
-def add_command(repo: Path, name: str) -> None:
-    """A contract command with no summary or example, so only the coverage check can object."""
-    path = repo / ".capcut" / "cli-contract.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["commands"][name] = {"group": "dev", "options": [], "transactional": False}
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+def change_cli(repo: Path, change, **contract) -> None:
+    """The CLI beside the copy, after a change of its commands (or of the contract itself)."""
+    data = json.loads(contract_of(repo).read_text(encoding="utf-8"))
+    change(data["commands"])
+    contract_of(repo).write_text(json.dumps({**data, **contract}), encoding="utf-8")
 
 
 def edit(path: Path, old: str, new: str) -> None:
@@ -150,41 +160,6 @@ def _(repo: Path) -> str:
     return "broken link to"
 
 
-@case("a vendored contract from a different CLI version")
-def _(repo: Path) -> str:
-    edit(repo / ".capcut" / "cli-compatibility.json",
-         '"cliVersion": "0.1.1"', '"cliVersion": "0.9.9"')
-    return "refresh both together"
-
-
-@case("a contract synced from a dirty CLI tree")
-def _(repo: Path) -> str:
-    path = repo / ".capcut" / "cli-compatibility.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["contractSyncedFrom"]["commit"] = "abc1234-dirty"
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return "synced from uncommitted CLI changes"
-
-
-@case("a vendored contract of the wrong shape")
-def _(repo: Path) -> str:
-    edit(repo / ".capcut" / "cli-compatibility.json",
-         '"requiredContractVersion": 2', '"requiredContractVersion": 1')
-    return "requiredContractVersion 1"
-
-
-@case("a hand-edited or stale generated reference")
-def _(repo: Path) -> str:
-    edit(repo / "capcut-cli" / "reference.md", "Blocking ready-to-post check", "Optional check")
-    return "stale: the summary of `gate`"
-
-
-@case("a reference generated from another CLI version")
-def _(repo: Path) -> str:
-    edit(repo / "capcut-cli" / "reference.md", "from CLI 0.1.1", "from CLI 0.0.9")
-    return "was not generated from the vendored contract"
-
-
 @case("the happy path growing past its budget")
 def _(repo: Path) -> str:
     path = repo / "capcut-editing" / "references" / "grammar.md"
@@ -250,10 +225,45 @@ def _(repo: Path) -> str:
     return "`capcutctl bogus` is not a command"
 
 
-@case("a contract command no skill names")
+@case("a new command of the CLI that no skill names")
 def _(repo: Path) -> str:
-    add_command(repo, "frobnicate")
+    change_cli(repo, lambda commands: commands.update(frobnicate={"options": []}))
     return "`capcutctl frobnicate` is in the CLI contract but no SKILL.md"
+
+
+@case("a command that the CLI takes away")
+def _(repo: Path) -> str:
+    change_cli(repo, lambda commands: commands.pop("gate"))
+    return "`capcutctl gate` is not a command in the CLI contract"
+
+
+@case("an option that the CLI takes away")
+def _(repo: Path) -> str:
+    change_cli(repo, lambda commands: commands["doctor"]["options"].remove("--project"))
+    return "`capcutctl doctor` has no --project in the CLI contract"
+
+
+@case("an option that the CLI takes away and a skill names without its command")
+def _(repo: Path) -> str:
+    change_cli(repo, lambda commands: commands["cut"]["options"].remove("--trim-beat"))
+    return "no command of the CLI has --trim-beat"
+
+
+@case("a contract of another shape")
+def _(repo: Path) -> str:
+    change_cli(repo, lambda commands: None, contractVersion=3)
+    return "contract version 3; this file reads version 2"
+
+
+@case("no clone of the CLI")
+def _(repo: Path) -> str:
+    contract_of(repo).unlink()
+    return "git clone https://github.com/RoXsaita/capcut-editor-cli.git"
+
+
+@case("a CAPCUTCTL_CLI that is no clone of the CLI")
+def _(repo: Path) -> tuple[str, dict[str, str]]:
+    return "or set CAPCUTCTL_CLI to your clone", {"CAPCUTCTL_CLI": str(repo)}
 
 
 @case("an allowlisted command the contract no longer has")
@@ -305,9 +315,14 @@ def _(repo: Path) -> None:
 
 @pass_case("an allowlisted command no skill names")
 def _(repo: Path) -> None:
-    add_command(repo, "frobnicate")
+    change_cli(repo, lambda commands: commands.update(frobnicate={"options": []}))
     edit(repo / "scripts" / "validate.py", 'UNMENTIONED_OK = {\n',
          'UNMENTIONED_OK = {\n    "frobnicate": "test",\n')
+
+
+@pass_case("a clone of the CLI under its own name")
+def _(repo: Path) -> None:
+    (repo.parent / "cli").rename(repo.parent / "capcut-editor-cli")
 
 
 @pass_case("the retired names in CONTRIBUTING.md, and a neutral placeholder colour")
@@ -316,173 +331,6 @@ def _(repo: Path) -> None:
         handle.write("\ncapcut-editing-screen-recording was merged into capcut-editing.\n")
     with (repo / "capcut-motion" / "SKILL.md").open("a", encoding="utf-8") as handle:
         handle.write("\nFor example `#FFB020` as the accent.\n")
-
-
-# ------------------------------------------------------------ validate.py vs a live CLI
-
-def fake_cli(where: Path, extra: str | None) -> Path:
-    """A CLI clone whose `contract` prints the vendored one, plus one command if asked."""
-    cli = where / "cli"
-    (cli / "bin").mkdir(parents=True)
-    data = json.loads((ROOT / ".capcut" / "cli-contract.json").read_text(encoding="utf-8"))
-    if extra:
-        data["commands"][extra] = {"group": "dev", "summary": "New.", "example": f"capcutctl {extra}",
-                                   "options": ["--project"], "transactional": False}
-    (cli / "bin" / "contract.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    shutil.copy(ROOT / "capcut-cli" / "reference.md", cli / "bin" / "reference.md")
-    (cli / "bin" / "capcutctl.mjs").write_text(
-        "import fs from 'node:fs';\n"
-        "const file = process.argv.includes('--markdown') ? 'reference.md' : 'contract.json';\n"
-        "process.stdout.write(fs.readFileSync(new URL(`./${file}`, import.meta.url)));\n",
-        encoding="utf-8")
-    return cli
-
-
-def live_main() -> int:
-    if not shutil.which("node"):
-        print("skipped     live CLI cases (node is required)")
-        return 0
-    failures = 0
-    scratch = Path(tempfile.mkdtemp(prefix="skills-live-"))
-    try:
-        drifted = str(fake_cli(scratch / "drifted", "frobnicate"))
-        same = str(fake_cli(scratch / "same", None))
-        cases = [
-            ("a live CLI with an extra command warns", [], {"CAPCUTCTL_CLI": drifted}, 0,
-             "commands added: frobnicate"),
-            ("--strict fails on it", ["--strict"], {"CAPCUTCTL_CLI": drifted}, 1,
-             "commands added: frobnicate"),
-            ("CAPCUT_STRICT_DRIFT=1 fails on it", [], {"CAPCUTCTL_CLI": drifted, "CAPCUT_STRICT_DRIFT": "1"},
-             1, "commands added: frobnicate"),
-            ("a matching live CLI says so", ["--strict"], {"CAPCUTCTL_CLI": same}, 0,
-             "live CLI ($CAPCUTCTL_CLI) matches"),
-            ("a CAPCUTCTL_CLI with no bin/capcutctl.mjs is drift", ["--strict"],
-             {"CAPCUTCTL_CLI": str(scratch)}, 1, "has no bin/capcutctl.mjs"),
-        ]
-        for name, args, env, want, expected in cases:
-            code, output = run(ROOT, *args, **env)
-            if code != want or expected not in output:
-                print(f"WRONG       {name} (exit {code}, wanted {want})\n{output}", file=sys.stderr)
-                failures += 1
-            else:
-                print(f"live        {name}")
-        # A sandbox has no ../cli: it must say what it did not do, not claim parity.
-        repo = sandbox()
-        try:
-            code, output = run(repo)
-            if code != 0 or "live CLI not checked" not in output:
-                print(f"WRONG       no CLI found says 'live CLI not checked'\n{output}", file=sys.stderr)
-                failures += 1
-            else:
-                print("live        no CLI found says 'live CLI not checked'")
-        finally:
-            shutil.rmtree(repo.parent, ignore_errors=True)
-    finally:
-        shutil.rmtree(scratch, ignore_errors=True)
-    return failures
-
-
-# ------------------------------------------------------------------ scripts/sync-cli.sh
-
-SYNC_CASES: list[tuple[str, object]] = []
-
-
-def sync_case(name: str):
-    def register(fn):
-        SYNC_CASES.append((name, fn))
-        return fn
-    return register
-
-
-def git(cli: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(cli), "-c", "user.name=test", "-c", "user.email=test@example.invalid",
-                    *args], check=True, capture_output=True, text=True)
-
-
-def stub_cli(repo: Path) -> Path:
-    """A throwaway CLI clone whose `contract` prints exactly what the skills vendor."""
-    cli = repo.parent / "cli"
-    (cli / "bin").mkdir(parents=True)
-    (cli / "src").mkdir()
-    (cli / "docs").mkdir()
-    contract = (repo / ".capcut" / "cli-contract.json").read_text(encoding="utf-8")
-    shutil.copy(repo / ".capcut" / "cli-contract.json", cli / "bin" / "contract.json")
-    shutil.copy(repo / "capcut-cli" / "reference.md", cli / "bin" / "reference.md")
-    (cli / "docs" / "cli-contract.json").write_text(contract, encoding="utf-8")
-    (cli / "bin" / "capcutctl.mjs").write_text(
-        "import fs from 'node:fs';\n"
-        "const file = process.argv.includes('--markdown') ? 'reference.md' : 'contract.json';\n"
-        "process.stdout.write(fs.readFileSync(new URL(`./${file}`, import.meta.url)));\n",
-        encoding="utf-8")
-    (cli / "src" / "cli.mjs").write_text("export {};\n", encoding="utf-8")
-    version = json.loads(contract)["cliVersion"]
-    (cli / "package.json").write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
-    subprocess.run(["git", "init", "-q", "-b", "main", str(cli)], check=True)
-    git(cli, "add", "-A")
-    git(cli, "commit", "-q", "-m", "stub")
-    return cli
-
-
-def run_sync(repo: Path, *args: str) -> tuple[int, str]:
-    done = subprocess.run(["bash", "scripts/sync-cli.sh", *args], cwd=repo,
-                          capture_output=True, text=True, timeout=120)
-    return done.returncode, done.stdout + done.stderr
-
-
-@sync_case("a clean CLI tree syncs")
-def _(repo: Path, cli: Path):
-    return run_sync(repo, str(cli)), None
-
-
-@sync_case("an uncommitted src/ edit is refused")
-def _(repo: Path, cli: Path):
-    (cli / "src" / "cli.mjs").write_text("export const changed = 1;\n", encoding="utf-8")
-    return run_sync(repo, str(cli)), "uncommitted changes"
-
-
-@sync_case("--allow-dirty stamps -dirty, which validate rejects")
-def _(repo: Path, cli: Path):
-    (cli / "src" / "new.mjs").write_text("export {};\n", encoding="utf-8")
-    return run_sync(repo, "--allow-dirty", str(cli)), "synced from uncommitted CLI changes"
-
-
-@sync_case("a detached HEAD is refused")
-def _(repo: Path, cli: Path):
-    git(cli, "checkout", "-q", "--detach")
-    return run_sync(repo, str(cli)), "detached HEAD"
-
-
-@sync_case("a committed contract that differs from the generated one is refused")
-def _(repo: Path, cli: Path):
-    (cli / "docs" / "cli-contract.json").write_text("{}\n", encoding="utf-8")
-    git(cli, "commit", "-q", "-am", "stale contract")
-    return run_sync(repo, str(cli)), "differs from"
-
-
-def sync_main() -> int:
-    if not shutil.which("node") or not shutil.which("git"):
-        print("skipped     sync-cli.sh cases (node and git are required)")
-        return 0
-    failures = 0
-    for name, scenario in SYNC_CASES:
-        repo = sandbox()
-        try:
-            (code, output), expected = scenario(repo, stub_cli(repo))
-            if expected is None and code != 0:
-                print(f"REFUSED     {name}\n{output}", file=sys.stderr)
-                failures += 1
-            elif expected is not None and code == 0:
-                print(f"NOT CAUGHT  {name}", file=sys.stderr)
-                failures += 1
-            elif expected is not None and expected not in output:
-                print(f"WRONG REASON {name}\n  wanted: {expected}\n  got:\n{output}", file=sys.stderr)
-                failures += 1
-            else:
-                print(f"ok          {name}")
-        finally:
-            shutil.rmtree(repo.parent, ignore_errors=True)
-    print(f"\n{len(SYNC_CASES) - failures}/{len(SYNC_CASES)} sync-cli.sh cases pass")
-    return failures
 
 
 # ------------------------------------------------ capcut-motion/kit/scripts/render-alpha.sh
@@ -608,12 +456,8 @@ def sync_profile_main() -> int:
 
 def main() -> int:
     # The unmodified repository must pass, or every case below proves nothing.
-    code, output = run(ROOT)
-    if code != 0:
-        print(f"the repository itself does not validate:\n{output}", file=sys.stderr)
-        return 1
-
-    failures = sync_main() + kit_main() + sync_profile_main() + live_main()
+    PASS_CASES.insert(0, ("the repository as it is", lambda repo: None))
+    failures = kit_main() + sync_profile_main()
     for name, mutate in PASS_CASES:
         repo = sandbox()
         try:

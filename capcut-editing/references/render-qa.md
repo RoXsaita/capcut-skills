@@ -2,8 +2,8 @@
 
 These four came out of a survey of other open-source agent editors (video-use, VEED open-edit,
 krusemedia's video-editor-agent); the CLI repo's `docs/specs/agent-editor-survey-2026-09.md` has
-the comparison. Command syntax and every option live in
-[capcut-cli/reference.md](../../capcut-cli/reference.md); this page is the judgement.
+the comparison. `capcutctl help NAME` has the syntax and every option of a command; this page is
+the judgement.
 
 ## `xray` measures the whole render
 

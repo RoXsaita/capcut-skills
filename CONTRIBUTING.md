@@ -6,20 +6,25 @@ not exist yet is a bug — land the CLI change in
 as a pair.
 
 `scripts/validate.py` checks documented `capcutctl` command names and flags against
-`.capcut/cli-contract.json`, the CLI's own published surface, and CI runs it on
-every pull request:
+`docs/cli-contract.json` in a clone of the CLI, its own published surface, and CI runs it on
+every pull request. The clone is `../capcut-editor-cli` or `../cli`, or the path in `CAPCUTCTL_CLI`:
 
 ```bash
 python3 scripts/validate.py
 python3 scripts/test_validate.py
 ```
 
-If your change documents a new CLI capability, the CLI change must be pushed
-first; then run `scripts/sync-cli.sh PATH_TO_CLI_CLONE`, which refreshes
-`.capcut/cli-contract.json`, the generated `capcut-cli/reference.md` and the
-`contractSyncedFrom` block together, and link the two PRs to each other. It
-refuses a CLI tree with uncommitted changes or a detached HEAD; sync from a
-clean `git worktree add` checkout of the CLI branch.
+**A command or option that is new, renamed or taken away, and the text about it, land as a pair:**
+
+1. Give the two branches the same name, and push both before you open the pull requests: the checks of
+   each one then read the other branch too. If one came later, run the red check again.
+2. Merge the CLI's half first and this one right after it. Between the two merges every other pull
+   request in both repositories is red ("no SKILL.md names it", "is not a command"). Do not correct that
+   in your own branch: wait for the second half, or take the first one back.
+3. Delete both branches.
+
+A branch in a fork is not seen. Open both pull requests and link them; a maintainer pushes the pair to
+branches here.
 
 ## Ground rules
 
