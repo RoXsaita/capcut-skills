@@ -22,7 +22,8 @@ The guide of the CLI (`docs/guide.md`, "A film from voice lines") has a whole ex
   look at it with `qa`, and give it a `scale`.
 - **The levels are final.** Music that must go down under the voice needs that in its own file.
 - **Names count.** The word `face` in the name or in the folder marks the talking head for the gate,
-  `ender: …` marks the last clip.
+  `ender: …` marks the last clip. Render the follow ending on the film's last picture and on its own
+  background: `capcutctl ending --frame last.png --plate wall.png --out ender.mp4`.
 - **Another opening** is a copy of the plan with other rows for the first line, in a project of its own.
 
 After that it is a film like any other: `preview`, `gate`, `export`.

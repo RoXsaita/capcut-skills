@@ -92,10 +92,11 @@ repair are arithmetic (gate `seam-silence` measures every seam) — never hand-p
 the split: the recording in the top third (y 0–640), the face below it. The ~80% boxed card on the plate is for a portrait window, zoomed so that the UI reads.
 Full face only for the hook, the key line and the CTA, a few seconds each.
 
-**Replace the room before sign-off** when the profile sets `brand.background.plate`
-(`capcutctl profile show`). Composite the talking head onto that exact plate on every A-roll,
-unless the creator opts out for this video. Follow the profile's `brand.background` rule,
-framing and matting notes, and its `pipeline` file. Keep the derived face 1:1 with the
+**Replace the room before sign-off** when `brand.background` in the profile has a `rule` or a `plate`
+(`capcutctl profile show`). The `rule` comes first: when it wants a picture per video, make one yourself, sharp,
+from this video's topic or footage, and use it behind the face, behind the graphics and in the ending. Otherwise
+composite the talking head onto that exact `plate` on every A-roll, unless the creator opts out for this video.
+Follow the framing and matting notes and the `pipeline` file. Keep the derived face 1:1 with the
 original and swap it in with
 `capcutctl replace-media --project NAME --segments ID --all --file COMP --derived-from ORIGINAL`:
 `--all` relinks every clip sharing that material and keeps windows and keyframes. Check a frame
@@ -204,7 +205,8 @@ you copied from an earlier video sets the `transform` of `sig-endcard`, delete t
   carries the keyword in the last 2–4s; the profile's `ending.auto` follow ender comes after.
 - **Ending:** the 3-second follow ending comes after the last frame and opens on it. A profile with
   `ending.auto` adds it by itself; the shipped one does not, so write `"ending": true`. `"ending": false` skips it; `"ending": { "pill":
-  "…", "badge": "2" }` swaps the copy for one video (a two-parter). Read the `ending` line that `build`
+  "…", "badge": "2" }` swaps the copy for one video (a two-parter), and `"plate": "FILE"` gives the card this
+  video's own background. `ENDING_PLATE` = the profile wants one from every video. Read the `ending` line that `build`
   prints: "its first frame is not exact" names why (eased keys, masks, effects on the last clip);
   "cut away where it starts" lists the layers that CapCut draws over it (the endcard).
 - **Brands:** `"logos": "auto"` pops each brand once, on its first surviving mention; a brand with no
