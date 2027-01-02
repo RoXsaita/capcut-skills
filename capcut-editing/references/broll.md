@@ -75,7 +75,7 @@ second around the start of a shot, and it has called good shots CONTRADICTED.
   When narration quotes a prompt, land a native position/scale move on that exact prompt
   during the quoted words; move to the answer only when narration moves there.
 - **Return to the speaker sparingly.** Full face only for reactions, the hook, the key line and
-  the CTA, not for connective narration: that gets content with the face as the circle. A
+  the CTA, not for connective narration: that gets content, with the face in the split. A
   product photo belongs at a reveal/payoff, not throughout every mention of the product.
 - **Choose one focus.** Write what the viewer should notice. Crop/zoom to an inspected
   rectangle and leave caption space; use a highlight only if it makes that target clearer.
@@ -182,10 +182,23 @@ Tried and rejected outright:
 
 > *"you used the screen recording as a cover, which I don't like and it's weird to edit."*
 
-B-roll shares the frame with the speaker via a layout (circle inset, split screen or the screen
-card) — it does not replace them. Never cover the face. Full-screen content plus the face circle
-is the default look, and it is not "covering the face": the speaker stays on screen, inset over
-the content. `layout auto` applies the rule; `capcutctl layout list` prints the geometry.
+B-roll shares the frame with the speaker via a layout (split screen, circle inset or the screen
+card) — it does not replace them. Never cover the face. The split is the default look. Full-screen
+content plus the face circle is for a screen that a split would make too small to read; it is not
+"covering the face": the speaker stays on screen, inset over the content. Show the whole head in the
+circle, with space around it and some shoulder. `layout auto` applies the split; `capcutctl layout list`
+prints the geometry.
+
+### Equal halves
+
+No command builds two equal halves by itself. Make a folder for the project with a copy of the creator's
+`profile.json`, `rulebook.json` and the files they name, and your own `layouts.json` with the seam of
+`split-screen` at y 960. Name that folder in `CAPCUTCTL_PRESET_DIR` for every command on the project: it
+stands in for the creator's own folder, and without it the face goes back to the built-in split.
+`layout broll` still frames the recording for y 0–640, so place it in its half with native position and mask
+values, and its marks with it.
+Put the face in the top half: a close-up in the lower half ends below y 1500, and `capcutctl export` stops
+the file (rule `face-safe`). Then check the captions and each split on `qa` frames.
 
 ## Browsing, proof, and zoom sound
 
