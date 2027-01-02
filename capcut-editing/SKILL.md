@@ -16,7 +16,8 @@ shot proves which sentence, which words deserve a graphic, and what the music sh
 
 **The loop:** cut the face → user signs it off → shot list → `edit.json` → `build` →
 `capcutctl captions --project NAME` → fix until `gate` passes → review frames → hand off; a final export checks the film itself (§6).
-Everything after sign-off is one command.
+`build` assembles the whole edit from `shots.json` and `edit.json` in one command. Captions, review and
+hand-off are separate steps after it.
 
 ## 0. Setup and the one style question
 
@@ -87,9 +88,11 @@ repeated line (usually the last, if it is also the most complete), false starts 
 probable one `false start?`: read it, then drop it or keep it), near-duplicates,
 and the running order (hook → explanation → proof → payoff → CTA). Boundaries, dead air and seam
 repair are arithmetic (gate `seam-silence` measures every seam) — never hand-pick timestamps. Details: [references/aroll.md](references/aroll.md).
-**The CTA always goes at the end**, wherever it was said (use `--order`); the follow ender sits on it.
-**Content fills the frame by default:** either full screen with the face as the small circle, or
-the split: the recording in the top third (y 0–640), the face below it. The ~80% boxed card on the plate is for a portrait window, zoomed so that the UI reads.
+**The CTA always goes at the end**, wherever it was said (use `--order`); the follow ending comes after it.
+**Content fills the frame by default.** When the face shows together with a screen, use the split. Use the
+circle only when a split leaves the screen too small to read, and keep the whole head and some shoulder inside it.
+The built-in split gives the recording the top third (y 0–640) and the face the rest. When the creator's rules
+ask for equal halves, see [references/broll.md](references/broll.md#equal-halves). The ~80% boxed card on the plate is for a portrait window, zoomed so that the UI reads.
 Full face only for the hook, the key line and the CTA, a few seconds each.
 
 **Replace the room before sign-off** when `brand.background` in the profile has a `rule` or a `plate`
@@ -282,7 +285,7 @@ look at the waveform in `xray window` when the bed is loud.
 
 | FAIL | Fix |
 |---|---|
-| `first-word` | The first word lands after 0.5s: trim the head of the first clip. The onset needs 250 ms of sustained voice within 12 dB of the speech level, so an opening whoosh or music bed no longer passes and the start can read later than before |
+| `first-word` | The first word lands after 0.5s: trim the head of the first clip. The onset needs 250 ms of sustained voice within 12 dB of the speech level, so an opening whoosh or music bed does not count as the first word |
 | `speech-gaps` | A silence over 0.7s between words: `capcutctl ripple`. A deliberate pause: `--pause SECONDS` on `export`/`gate` (it covers seams too), and say so in the hand-off |
 | `last-word` | The voice is cut at its end: extend the last face clip's tail |
 | `export-format` / `export-audio` | Not 1080x1920@30, no audio stream, or silence before the ender: fix the draft or the export settings, re-export |
@@ -339,8 +342,8 @@ Apply the brand to the layout elements the profile's `brand.rules` assign it to 
 captions). A frame around the watched video must follow its position and resize with it, keeping
 consistent spacing throughout the motion.
 
-**Before the first hand-off, check the two things the gate cannot** (each one cost a full
-round on a real edit, rated 5–6/10). When `seam-silence` says `not checked`, measure that seam
+**Before the first hand-off, check the two things the gate cannot**: a miss in either one costs the
+creator a full review round. When `seam-silence` says `not checked`, measure that seam
 by energy yourself.
 
 1. **Every hit on its frame.** For each SFX, find the frame its event happens (frame-diff the
